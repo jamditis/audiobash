@@ -8,6 +8,12 @@ const { sendElevenLabsRequest } = require('./elevenLabsRequest.cjs');
 const { createRequestError, createTranscriptionRequest } = require('./transcriptionRequest.cjs');
 
 const MAX_AUDIO_BYTES = 25 * 1024 * 1024;
+const ANTHROPIC_HAIKU_MODEL = 'claude-haiku-5-5';
+const ANTHROPIC_SONNET_MODEL = 'claude-sonnet-5-5';
+// Room for adaptive thinking plus the cleaned-up transcript.
+const ANTHROPIC_CLEANUP_MAX_TOKENS = 2048;
+// Sonnet 5.5 can retry some declined requests on the server with another model.
+const ANTHROPIC_FALLBACK_BETA = 'server-side-fallback-2026-07-01';
 const EARLY_CANCELLATION_TTL_MS = 10_000;
 const MAX_EARLY_CANCELLATIONS = 100;
 const REQUEST_ID_PATTERN = /^[a-zA-Z0-9_-]{1,128}$/;
@@ -198,6 +204,38 @@ function publicErrorMessage(error, provider, code) {
     default:
       return `${provider} transcription failed`;
   }
+}
+
+// Saved settings keep the 'claude-haiku' and 'claude-sonnet' selections; any other value
+// keeps routing to Sonnet, as before.
+function anthropicCleanupModel(modelId) {
+  return modelId === 'claude-haiku' ? ANTHROPIC_HAIKU_MODEL : ANTHROPIC_SONNET_MODEL;
+}
+
+function anthropicCleanupParams(model, content) {
+  const params = {
+    model,
+    max_tokens: ANTHROPIC_CLEANUP_MAX_TOKENS,
+    output_config: { effort: 'low' },
+    messages: [{ role: 'user', content }],
+  };
+  if (model === ANTHROPIC_SONNET_MODEL) {
+    params.betas = [ANTHROPIC_FALLBACK_BETA];
+    params.fallbacks = 'default';
+  }
+  return params;
+}
+
+// The response can start with thinking blocks, so read text blocks by type.
+function anthropicCleanupText(message) {
+  if (message?.stop_reason === 'refusal') {
+    return '';
+  }
+  return (message?.content || [])
+    .filter((block) => block?.type === 'text')
+    .map((block) => block.text)
+    .join('')
+    .trim();
 }
 
 function registerTranscriptionHandlers(dependencies) {
@@ -412,24 +450,23 @@ function registerTranscriptionHandlers(dependencies) {
 
       let text = transcription.text?.trim() || '';
       if (data.prompt && text) {
-        const model =
-          data.modelId === 'claude-haiku' ? 'claude-3-haiku-20240307' : 'claude-sonnet-4-20250514';
+        const model = anthropicCleanupModel(data.modelId);
         const message = await request.runStage(
           'Anthropic processing',
           ({ signal: attemptSignal, timeoutMs }) =>
-            anthropicClient.messages.create(
-              {
-                model,
-                max_tokens: 200,
-                messages: [{ role: 'user', content: `${data.prompt}\n\n${text}` }],
-              },
+            anthropicClient.beta.messages.create(
+              anthropicCleanupParams(model, `${data.prompt}\n\n${text}`),
               { maxRetries: 0, signal: attemptSignal, timeout: timeoutMs },
             ),
         );
 
-        const content = message.content[0];
-        if (content?.type === 'text') {
-          text = content.text.trim();
+        const cleaned = anthropicCleanupText(message);
+        if (cleaned) {
+          text = cleaned;
+        } else {
+          log.warn('Anthropic processing returned no text; keeping the Whisper transcript', {
+            stopReason: message?.stop_reason,
+          });
         }
       }
 
