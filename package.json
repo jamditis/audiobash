@@ -63,7 +63,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^0.137.0",
+    "@anthropic-ai/sdk": "^1.18.0",
     "@google/generative-ai": "^0.24.1",
     "@remotion/install-whisper-cpp": "^4.0.545",
     "node-pty": "^1.1.0",

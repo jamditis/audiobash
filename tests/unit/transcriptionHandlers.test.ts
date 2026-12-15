@@ -72,7 +72,7 @@ function createHarness() {
     content: [{ type: 'text', text: '  claude command  ' }],
   }));
   const createAnthropicClient = vi.fn(() => ({
-    messages: { create: anthropicMessage },
+    beta: { messages: { create: anthropicMessage } },
   }));
 
   const requestElevenLabs = vi.fn(async () => ({ text: '  eleven text  ' }));
@@ -212,6 +212,86 @@ describe('main-process transcription handlers', () => {
       signal: stageSignal,
       timeout: 30_000,
     });
+  });
+
+  it('sends the Haiku selection to Claude Haiku 5.5 with room for thinking', async () => {
+    const { handlers, anthropicMessage } = createHarness();
+
+    await handlers['transcribe-with-anthropic'](
+      {},
+      requestData({ modelId: 'claude-haiku', prompt: 'Make a command' }),
+    );
+
+    expect(anthropicMessage).toHaveBeenCalledWith(
+      {
+        model: 'claude-haiku-5-5',
+        max_tokens: 2048,
+        output_config: { effort: 'low' },
+        messages: [{ role: 'user', content: 'Make a command\n\nwhisper text' }],
+      },
+      expect.any(Object),
+    );
+  });
+
+  it.each(['claude-sonnet', undefined, 'claude-opus'])(
+    'sends the %s selection to Claude Sonnet 5.5 with server-side fallback',
+    async (modelId) => {
+      const { handlers, anthropicMessage } = createHarness();
+
+      await handlers['transcribe-with-anthropic'](
+        {},
+        requestData({ modelId, prompt: 'Make a command' }),
+      );
+
+      expect(anthropicMessage).toHaveBeenCalledWith(
+        {
+          model: 'claude-sonnet-5-5',
+          max_tokens: 2048,
+          output_config: { effort: 'low' },
+          messages: [{ role: 'user', content: 'Make a command\n\nwhisper text' }],
+          betas: ['server-side-fallback-2026-07-01'],
+          fallbacks: 'default',
+        },
+        expect.any(Object),
+      );
+    },
+  );
+
+  it('reads the cleaned text after any thinking blocks', async () => {
+    const { handlers, anthropicMessage } = createHarness();
+    anthropicMessage.mockResolvedValueOnce({
+      stop_reason: 'end_turn',
+      content: [
+        { type: 'thinking', thinking: '', signature: 'sig' },
+        { type: 'text', text: '  git status  ' },
+      ],
+    });
+
+    const result = await handlers['transcribe-with-anthropic'](
+      {},
+      requestData({ modelId: 'claude-sonnet', prompt: 'Make a command' }),
+    );
+
+    expect(result).toEqual({ success: true, text: 'git status' });
+  });
+
+  it.each([
+    { stop_reason: 'refusal', content: [{ type: 'text', text: 'partial' }] },
+    { stop_reason: 'max_tokens', content: [{ type: 'thinking', thinking: '', signature: 's' }] },
+  ])('keeps the Whisper transcript when Claude returns no usable text (%o)', async (reply) => {
+    const { handlers, anthropicMessage, log } = createHarness();
+    anthropicMessage.mockResolvedValueOnce(reply);
+
+    const result = await handlers['transcribe-with-anthropic'](
+      {},
+      requestData({ modelId: 'claude-haiku', prompt: 'Make a command' }),
+    );
+
+    expect(result).toEqual({ success: true, text: 'whisper text' });
+    expect(log.warn).toHaveBeenCalledWith(
+      'Anthropic processing returned no text; keeping the Whisper transcript',
+      { stopReason: reply.stop_reason },
+    );
   });
 
   it('passes a decoded buffer and the attempt signal to the ElevenLabs helper', async () => {
