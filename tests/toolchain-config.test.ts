@@ -162,8 +162,8 @@ describe('dependency update group', () => {
     '@vitest/coverage-v8': '4.1.12',
     concurrently: '10.1.0',
     'electron-builder': '26.18.0',
-    postcss: '8.5.34',
-    vite: '8.4.1',
+    postcss: '8.5.35',
+    vite: '8.4.4',
     vitest: '4.1.12',
   };
   const expectedOverrides = {

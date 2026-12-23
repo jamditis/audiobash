@@ -15,6 +15,9 @@ updates:
         update-types: ['version-update:semver-major']
       - dependency-name: '@vitest/coverage-v8'
         update-types: ['version-update:semver-major']
+      # jest-dom 8 accepts only Vitest 5, so it moves with #90.
+      - dependency-name: '@testing-library/jest-dom'
+        update-types: ['version-update:semver-major']
       - dependency-name: electron
         update-types: ['version-update:semver-major']
       - dependency-name: tailwindcss
