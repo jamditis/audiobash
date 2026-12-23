@@ -85,7 +85,7 @@
     "@xterm/xterm": "6.0.0",
     "autoprefixer": "^10.7.1",
     "concurrently": "10.1.0",
-    "electron": "43.8.10",
+    "electron": "43.10.1",
     "electron-builder": "26.18.0",
     "eslint": "^10.17.0",
     "eslint-config-prettier": "^10.2.0",
