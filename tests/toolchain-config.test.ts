@@ -163,7 +163,7 @@ describe('dependency update group', () => {
     concurrently: '10.1.0',
     'electron-builder': '26.18.0',
     postcss: '8.5.35',
-    vite: '8.4.4',
+    vite: '8.4.5',
     vitest: '4.1.12',
   };
   const expectedOverrides = {
