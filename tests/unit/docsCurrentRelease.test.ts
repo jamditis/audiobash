@@ -34,7 +34,7 @@ describe('v3.4.2 public release copy', () => {
 
     expect(currentHeading?.textContent?.trim()).toBe('NEW IN v3.4.2');
     expect(text).toContain('Electron 43.10.1');
-    expect(text).toContain('Claude cleanup');
+    expect(text).toContain('Voice shortcut');
     expect(text).toContain('Security updates');
   });
 
