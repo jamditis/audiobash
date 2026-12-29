@@ -11,37 +11,31 @@ function readDocument(name: string): Document {
   );
 }
 
-describe('v3.4.0 public release copy', () => {
-  it('leads the latest page with the verified stability release', () => {
+describe('v3.4.2 public release copy', () => {
+  it('leads the latest page with the current release', () => {
     const document = readDocument('latest.html');
     const firstEntry = document.querySelector('article.update-card');
     const text = firstEntry?.textContent ?? '';
 
-    expect(text).toContain('v3.4.0');
-    expect(text).toContain('August 2026');
+    expect(text).toContain('v3.4.2');
+    expect(text).toContain('December 2026');
     expect(text).toContain('LATEST');
-    expect(text).toContain('Electron 43.4.1');
-    expect(text).toContain('Job Object');
-    expect(text).toContain('51.5%');
-    expect(text).toContain('50.3%');
-    expect(text).toContain('49.6%');
+    expect(text).toContain('Electron 43.10.1');
+    expect(text).toContain('Default shell');
   });
 
-  it('uses the stability release theme in the homepage current-release section', () => {
+  it('uses the release theme in the homepage current-release section', () => {
     const document = readDocument('index.html');
     const currentHeading = Array.from(document.querySelectorAll('h3')).find(
-      (heading) => heading.textContent?.trim() === 'NEW IN v3.4.0',
+      (heading) => heading.textContent?.trim() === 'NEW IN v3.4.2',
     );
     const section = currentHeading?.closest('section');
     const text = section?.textContent ?? '';
 
-    expect(currentHeading?.textContent?.trim()).toBe('NEW IN v3.4.0');
-    expect(text).toContain('Electron 43.4.1');
-    expect(text).toContain('Process cleanup');
-    expect(text).toContain('Smaller packages');
-    expect(text).toContain('51.5%');
-    expect(text).toContain('50.3%');
-    expect(text).toContain('49.6%');
+    expect(currentHeading?.textContent?.trim()).toBe('NEW IN v3.4.2');
+    expect(text).toContain('Electron 43.10.1');
+    expect(text).toContain('Claude cleanup');
+    expect(text).toContain('Security updates');
   });
 
   it('uses current stability copy beside the macOS version badge', () => {
@@ -62,8 +56,9 @@ describe('v3.4.0 public release copy', () => {
     const document = readDocument('releases.html');
     const latest = document.querySelector('article.release-card.latest');
 
-    expect(latest?.textContent).toContain('August 31, 2026');
-    expect(latest?.textContent).not.toContain('August 29, 2026');
+    expect(latest?.textContent).toContain('December 29, 2026');
+    expect(latest?.textContent).toContain('Mac: 3.4.0 stays the current download');
+    expect(latest?.querySelector('[data-download^="mac"]')).toBeNull();
   });
 
   it.each(['index.html', 'macos.html', 'manual.html'])(
@@ -115,9 +110,11 @@ describe('v3.4.0 public release copy', () => {
 
   it('describes native PTY repair at the correct package stage', () => {
     const document = readDocument('releases.html');
-    const latest = document.querySelector('article.release-card.latest');
+    const card = Array.from(document.querySelectorAll('article.release-card')).find(
+      (element) => element.querySelector('span')?.textContent?.trim() === 'v3.4.0',
+    );
 
-    expect(latest?.textContent).toContain('during packaging before signing');
-    expect(latest?.textContent).not.toContain('before packaging');
+    expect(card?.textContent).toContain('during packaging before signing');
+    expect(card?.textContent).not.toContain('before packaging');
   });
 });

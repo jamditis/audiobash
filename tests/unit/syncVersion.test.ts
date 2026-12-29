@@ -27,7 +27,12 @@ function writeFixtureFile(root: string, relativePath: string, contents: string):
 }
 
 function createFixture(
-  options: { lockVersion?: string; packageVersion?: string; publicVersion?: string } = {},
+  options: {
+    lockVersion?: string;
+    macPublicVersion?: string;
+    packageVersion?: string;
+    publicVersion?: string;
+  } = {},
 ): string {
   const root = mkdtempSync(join(tmpdir(), 'audiobash-version-'));
   temporaryDirectories.push(root);
@@ -41,7 +46,10 @@ function createFixture(
       {
         name: 'audiobash',
         version: packageVersion,
-        releasePolicy: { publicVersion: options.publicVersion ?? packageVersion },
+        releasePolicy: {
+          publicVersion: options.publicVersion ?? packageVersion,
+          macPublicVersion: options.macPublicVersion,
+        },
         build: {
           productName: 'AudioBash',
           directories: { output: 'release' },
@@ -73,6 +81,7 @@ function createFixture(
     root,
     'docs/js/version.js',
     `const AUDIOBASH_VERSION = '3.3.1';
+const AUDIOBASH_MAC_VERSION = '3.3.1';
 const urls = {
     'windows': \`BASE/AudioBash.Setup.3.3.1.exe\`,
     'mac-arm64': \`BASE/AudioBash-3.3.1-arm64.dmg\`,
@@ -164,6 +173,24 @@ describe('release version synchronization', () => {
     );
     expect(checkVersion(root).errors).toEqual([]);
     expect(syncVersion(root).changedFiles).toEqual([]);
+  });
+
+  it('keeps the Mac downloads on the last version that has Mac files', () => {
+    const root = createFixture({ macPublicVersion: '3.3.0' });
+
+    syncVersion(root);
+    const versionJavaScript = readFileSync(join(root, 'docs/js/version.js'), 'utf8');
+
+    expect(versionJavaScript).toContain("const AUDIOBASH_VERSION = '3.4.0';");
+    expect(versionJavaScript).toContain("const AUDIOBASH_MAC_VERSION = '3.3.0';");
+    expect(versionJavaScript).toContain('AudioBash.Setup.3.4.0.exe');
+    expect(versionJavaScript).toContain('AudioBash-3.4.0.deb');
+    expect(versionJavaScript).toContain('AudioBash-3.3.0-arm64.dmg');
+    expect(versionJavaScript).toContain('AudioBash-3.3.0-x64.dmg');
+    expect(checkVersion(root).errors).toEqual([]);
+    expect(() => syncVersion(createFixture({ macPublicVersion: '3.5.0' }))).toThrow(
+      'releasePolicy.macPublicVersion must be a version up to publicVersion',
+    );
   });
 
   it('does not activate package-version downloads before public release approval', () => {

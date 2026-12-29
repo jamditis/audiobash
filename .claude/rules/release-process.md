@@ -190,7 +190,7 @@ Do not publish the draft until Task 14 downloads every attachment again and veri
 
 Do this only after the GitHub release is published, all seven direct asset URLs return the verified files, and the release manifest still passes. Freeze the previous release card, remove all `data-version` and `data-download` attributes from it, and author the new current release card. Update current release copy on the homepage, latest page, release page, and macOS page.
 
-Set `releasePolicy.publicVersion` in `package.json` to the top-level package version. Then synchronize, check, test, and review every generated documentation change:
+Set `releasePolicy.publicVersion` in `package.json` to the top-level package version. Set `releasePolicy.macPublicVersion` to the newest version that has Mac files. It keeps the Mac download links on that version when a release has no Mac files, so leave the Mac text and the macOS page on it too. Then synchronize, check, test, and review every generated documentation change:
 
 ```bash
 npm run version:sync

@@ -65,10 +65,24 @@ function updateVersionJavaScript(contents, metadata) {
     `const AUDIOBASH_VERSION = '${publicVersion}';`,
     'AUDIOBASH_VERSION declaration',
   );
+  // A release can ship without Mac files. The Mac links then stay on the last version that has them.
+  const macVersion = metadata.releasePolicy.macPublicVersion ?? publicVersion;
+  if (!VERSION_PATTERN.test(macVersion) || compareVersions(macVersion, publicVersion) > 0) {
+    throw new Error('releasePolicy.macPublicVersion must be a version up to publicVersion');
+  }
+  updated = replaceExactlyOnce(
+    updated,
+    /const AUDIOBASH_MAC_VERSION\s*=\s*'[^']+';/g,
+    `const AUDIOBASH_MAC_VERSION = '${macVersion}';`,
+    'AUDIOBASH_MAC_VERSION declaration',
+  );
 
   if (publicVersion !== version) return updated;
 
-  const artifacts = resolveReleaseArtifacts(metadata);
+  const artifacts = {
+    ...resolveReleaseArtifacts(metadata),
+    mac: resolveReleaseArtifacts({ ...metadata, version: macVersion }).mac,
+  };
   for (const [downloadId, artifactPath] of Object.entries(DOWNLOAD_ARTIFACT_IDS)) {
     const fileName = valueAtPath(artifacts, artifactPath);
     if (typeof fileName !== 'string') {
