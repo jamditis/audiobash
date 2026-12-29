@@ -92,7 +92,13 @@ const terminalCwds = new Map(); // Map of tabId -> current working directory
 const terminalReady = new Set(); // Set of tabIds whose renderer xterm is mounted and listening
 
 // Shell selection + safe cd-command quoting (extracted so it can be unit-tested in isolation).
-const { getDefaultShell, listShells, resolveShell, buildCdCommand } = require('./shellQuote.cjs');
+const {
+  getDefaultShell,
+  listShells,
+  resolveShell,
+  readGitBashCwd,
+  buildCdCommand,
+} = require('./shellQuote.cjs');
 let mainWindow = null;
 let tray = null;
 let localWhisperLifecycle = null;
@@ -825,8 +831,10 @@ function spawnShell(tabId) {
         const cwdMatch = data.match(
           /(?:PS\s+)?([A-Za-z]:\\[^\r\n>]*|\/[^\r\n$#>]*?)(?:\s*[>$#]|>)/,
         );
-        if (cwdMatch && cwdMatch[1]) {
-          const newCwd = cwdMatch[1].trim();
+        const isGitBash = process.platform === 'win32' && terminalShell.id === 'bash';
+        const detectedCwd = isGitBash ? readGitBashCwd(data) : cwdMatch?.[1];
+        if (detectedCwd) {
+          const newCwd = detectedCwd.trim();
           if (newCwd && newCwd !== terminalCwds.get(tabId)) {
             terminalCwds.set(tabId, newCwd);
             // Track as recent directory

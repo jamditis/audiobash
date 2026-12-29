@@ -30,6 +30,8 @@ export interface Shortcuts {
 export interface TerminalTab {
   id: string;
   title: string;
+  /** Name of the shell that runs, when it is not the system shell */
+  shell?: string;
   isActive: boolean;
 }
 

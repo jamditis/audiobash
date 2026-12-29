@@ -78,6 +78,14 @@ function resolveShell(id) {
   return selected.path ? { ...selected, missing: null } : { ...shells[0], missing: selected.label };
 }
 
+// The current directory in Git Bash output, as a Windows path. Its prompt sets the window title to
+// "MINGW64:/c/work". Returns null when there is no title or the folder is not on a Windows drive.
+function readGitBashCwd(data) {
+  const titles = [...data.matchAll(/\x1b\]0;[^\x07:]*:\/([a-z])(\/[^\x07]*)?\x07/gi)];
+  const last = titles[titles.length - 1];
+  return last ? `${last[1].toUpperCase()}:${(last[2] || '/').replace(/\//g, '\\')}` : null;
+}
+
 // Build a safe "change directory" command line for a specific shell. The path is quoted so its
 // contents can never be parsed as shell syntax; quoting rules differ per shell, so the caller
 // passes the shell the PTY was actually spawned with rather than inferring it from process.platform.
@@ -108,4 +116,4 @@ function buildCdCommand(shell, dir) {
   return { command: `cd '${dir.replace(/'/g, "'\\''")}'` };
 }
 
-module.exports = { getDefaultShell, listShells, resolveShell, buildCdCommand };
+module.exports = { getDefaultShell, listShells, resolveShell, readGitBashCwd, buildCdCommand };

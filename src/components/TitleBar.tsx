@@ -1,6 +1,7 @@
 import React from 'react';
 
 interface TitleBarProps {
+  shellName: string;
   onSettingsClick?: () => void;
 }
 
@@ -22,7 +23,7 @@ const SettingsIcon = () => (
   </svg>
 );
 
-const TitleBar: React.FC<TitleBarProps> = ({ onSettingsClick }) => {
+const TitleBar: React.FC<TitleBarProps> = ({ shellName, onSettingsClick }) => {
   const handleMinimize = () => {
     window.electron?.minimize();
   };
@@ -51,15 +52,10 @@ const TitleBar: React.FC<TitleBarProps> = ({ onSettingsClick }) => {
         </span>
       </div>
 
-      {/* Status - shows platform-appropriate shell name */}
+      {/* Status - shows the shell of the active terminal */}
       <div className="flex-1 flex justify-center">
         <span className="text-[10px] text-crt-white/30 font-mono uppercase tracking-wider">
-          {(() => {
-            const ua = navigator.userAgent?.toLowerCase() || '';
-            if (ua.includes('macintosh') || ua.includes('mac os')) return 'Terminal';
-            if (ua.includes('linux')) return 'Terminal';
-            return 'PowerShell';
-          })()}
+          {shellName}
         </span>
       </div>
 

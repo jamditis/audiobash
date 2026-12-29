@@ -5,7 +5,12 @@ import { delimiter, join } from 'path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const require = createRequire(import.meta.url);
-const { listShells, resolveShell, buildCdCommand } = require('../../electron/shellQuote.cjs');
+const {
+  listShells,
+  resolveShell,
+  readGitBashCwd,
+  buildCdCommand,
+} = require('../../electron/shellQuote.cjs');
 
 const originalPlatform = process.platform;
 let root: string;
@@ -73,6 +78,20 @@ describe('selected shell on Windows', () => {
         "Set-Location -LiteralPath 'C:\\O''Brien'",
       );
     }
+  });
+});
+
+describe('Git Bash directory', () => {
+  const title = (dir: string) => `\x1b]0;MINGW64:${dir}\x07\r\nme@pc MINGW64 ~\r\n$ `;
+
+  it('reads the last prompt title as a Windows path', () => {
+    expect(readGitBashCwd(title('/c/work') + title('/d/my files/app'))).toBe('D:\\my files\\app');
+    expect(readGitBashCwd(title('/c'))).toBe('C:\\');
+  });
+
+  it('ignores output without a Windows folder', () => {
+    expect(readGitBashCwd(title('/usr/bin'))).toBeNull();
+    expect(readGitBashCwd('/c/work $ ')).toBeNull();
   });
 });
 

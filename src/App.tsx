@@ -48,7 +48,9 @@ const App: React.FC = () => {
     const shell = await window.electron?.getTerminalShell(tabId);
     if (!shell) return;
     if (shell.id !== 'system') {
-      setTabs((prev) => prev.map((t) => (t.id === tabId ? { ...t, title: shell.label } : t)));
+      setTabs((prev) =>
+        prev.map((t) => (t.id === tabId ? { ...t, title: shell.label, shell: shell.label } : t)),
+      );
     }
     setShellNotice(
       shell.missing &&
@@ -576,7 +578,10 @@ const App: React.FC = () => {
   return (
     <div className="h-screen flex flex-col bg-void overflow-hidden">
       {/* Custom title bar */}
-      <TitleBar onSettingsClick={() => setShowSettings(true)} />
+      <TitleBar
+        shellName={tabs.find((t) => t.id === activeTabId)?.shell ?? getDefaultShellName()}
+        onSettingsClick={() => setShowSettings(true)}
+      />
 
       {/* Tab bar */}
       <TabBar
