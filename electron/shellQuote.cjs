@@ -1,15 +1,81 @@
 // Shell selection and safe "change directory" command construction.
 //
 // Extracted from main.cjs so the security-critical quoting logic can be unit-tested in isolation:
-// a regression here is a command-injection hole. These functions are pure (only `path` and
-// `process` are used) and have no Electron dependencies.
+// a regression here is a command-injection hole. These functions have no Electron dependencies.
 
+const fs = require('fs');
 const path = require('path');
 
-// Single source of truth for which shell a PTY runs. spawnShell() and the cd-to-directory handler
-// both use this, so the quoting strategy can never drift from the shell that was actually spawned.
 function getDefaultShell() {
   return process.platform === 'win32' ? 'powershell.exe' : process.env.SHELL || 'bash';
+}
+
+function isInstalled(file) {
+  try {
+    if (process.platform === 'win32') {
+      // lstat, because stat fails on the app execution alias of a Microsoft Store PowerShell 7.
+      return !fs.lstatSync(file).isDirectory();
+    }
+    fs.accessSync(file, fs.constants.X_OK);
+    return fs.statSync(file).isFile();
+  } catch {
+    return false;
+  }
+}
+
+// The shells a person can select on this platform. The first one is the default. The renderer only
+// sends an id, so it can never choose an executable path. `path` is null when it is not installed.
+function listShells() {
+  const { env } = process;
+  const pathDirs = (env.PATH || env.Path || '').split(path.delimiter).filter(path.isAbsolute);
+  const find = (candidates) => candidates.find(isInstalled) || null;
+  const inDirs = (dirs, name) => dirs.map((dir) => path.join(dir, name));
+
+  if (process.platform === 'win32') {
+    const systemRoot = env.SystemRoot || 'C:\\Windows';
+    const programFiles = env.ProgramFiles || 'C:\\Program Files';
+    const gitDirs = [path.join(programFiles, 'Git', 'bin')];
+    if (env.LOCALAPPDATA) gitDirs.push(path.join(env.LOCALAPPDATA, 'Programs', 'Git', 'bin'));
+    // Windows' own bash.exe starts WSL. It exits at once when no distribution is installed, and it
+    // cannot open the Windows paths that buildCdCommand writes.
+    const isWslDir = (dir) =>
+      dir.toLowerCase().startsWith(systemRoot.toLowerCase()) || /\\WindowsApps\\?$/i.test(dir);
+
+    return [
+      { id: 'powershell', label: 'Windows PowerShell', path: getDefaultShell() },
+      {
+        id: 'pwsh',
+        label: 'PowerShell 7',
+        path: find(inDirs([path.join(programFiles, 'PowerShell', '7'), ...pathDirs], 'pwsh.exe')),
+      },
+      {
+        id: 'cmd',
+        label: 'Command Prompt',
+        path: find([path.join(systemRoot, 'System32', 'cmd.exe')]),
+      },
+      {
+        id: 'bash',
+        label: 'Git Bash',
+        path: find(inDirs([...gitDirs, ...pathDirs.filter((dir) => !isWslDir(dir))], 'bash.exe')),
+      },
+    ];
+  }
+
+  // An app started from the Finder or a desktop launcher gets a short PATH.
+  const dirs = [...pathDirs, '/bin', '/usr/bin', '/usr/local/bin', '/opt/homebrew/bin'];
+  return [
+    { id: 'system', label: 'System shell', path: getDefaultShell() },
+    { id: 'bash', label: 'Bash', path: find(inDirs(dirs, 'bash')) },
+    { id: 'pwsh', label: 'PowerShell 7', path: find(inDirs(dirs, 'pwsh')) },
+  ];
+}
+
+// The shell to start for a saved id. When it is not installed, this is the default shell, and
+// `missing` names the selected one so the interface can say so.
+function resolveShell(id) {
+  const shells = listShells();
+  const selected = shells.find((shell) => shell.id === id) || shells[0];
+  return selected.path ? { ...selected, missing: null } : { ...shells[0], missing: selected.label };
 }
 
 // Build a safe "change directory" command line for a specific shell. The path is quoted so its
@@ -42,4 +108,4 @@ function buildCdCommand(shell, dir) {
   return { command: `cd '${dir.replace(/'/g, "'\\''")}'` };
 }
 
-module.exports = { getDefaultShell, buildCdCommand };
+module.exports = { getDefaultShell, listShells, resolveShell, buildCdCommand };

@@ -132,7 +132,7 @@ Open Settings (gear icon in title bar) to configure:
 
 - **API Keys** - Add keys for Gemini, OpenAI, Anthropic, or ElevenLabs
 - **Transcription model** - Choose between cloud or local transcription
-- **Default shell** - PowerShell, CMD, or Bash
+- **Default shell** - Windows PowerShell, PowerShell 7, Command Prompt, or Git Bash on Windows; your system shell, Bash, or PowerShell 7 on macOS and Linux. New terminals use it. If it is not installed, AudioBash says so and uses the default
 - **Visual theme** - Select from multiple color schemes
 - **Scanlines** - Enable retro CRT effect
 

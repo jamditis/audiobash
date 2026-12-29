@@ -41,6 +41,30 @@ const App: React.FC = () => {
   ]);
   const [activeTabId, setActiveTabId] = useState('tab-1');
   const tabCounterRef = useRef(1);
+  const [shellNotice, setShellNotice] = useState<string | null>(null);
+
+  // Show which shell a new terminal runs, and say so when it is not the selected one
+  const showTerminalShell = useCallback(async (tabId: string) => {
+    const shell = await window.electron?.getTerminalShell(tabId);
+    if (!shell) return;
+    if (shell.id !== 'system') {
+      setTabs((prev) => prev.map((t) => (t.id === tabId ? { ...t, title: shell.label } : t)));
+    }
+    setShellNotice(
+      shell.missing &&
+        `${shell.missing} is not installed. This terminal uses ${shell.label}. Install ${shell.missing}, or select another shell in Settings.`,
+    );
+  }, []);
+
+  useEffect(() => {
+    showTerminalShell('tab-1');
+    // Releases up to 3.4 kept the selection here, where the main process could not read it.
+    // Delete this step in 3.6.
+    const savedShell = localStorage.getItem('audiobash-shell');
+    if (savedShell) {
+      window.electron?.setShell(savedShell).then(() => localStorage.removeItem('audiobash-shell'));
+    }
+  }, [showTerminalShell]);
 
   // New state for overlay behavior
   const [voiceOverlayOpen, setVoiceOverlayOpen] = useState(false);
@@ -241,7 +265,7 @@ const App: React.FC = () => {
           // If all tabs are closed, create a new one
           tabCounterRef.current += 1;
           const newTabId = `tab-${tabCounterRef.current}`;
-          window.electron?.createTerminal(newTabId);
+          window.electron?.createTerminal(newTabId).then(() => showTerminalShell(newTabId));
           setActiveTabId(newTabId);
           return [{ id: newTabId, title: getDefaultShellName(), isActive: true }];
         }
@@ -255,7 +279,7 @@ const App: React.FC = () => {
       });
     });
     return () => cleanup?.();
-  }, [activeTabId]);
+  }, [activeTabId, showTerminalShell]);
 
   // Open overlay when recording starts
   useEffect(() => {
@@ -289,7 +313,8 @@ const App: React.FC = () => {
   useEffect(() => {
     const handleClearTerminal = async () => {
       const context = await window.electron?.getTerminalContext(activeTabId);
-      const clearCmd = context?.os === 'windows' ? 'cls' : 'clear';
+      const clearCmd =
+        context?.os === 'windows' && !context.shell.startsWith('bash') ? 'cls' : 'clear';
       window.electron?.sendToTerminal(activeTabId, clearCmd);
     };
     const cleanup = window.electron?.onClearTerminal(handleClearTerminal);
@@ -379,8 +404,9 @@ const App: React.FC = () => {
         { id: newTabId, title: getDefaultShellName(), isActive: true },
       ]);
       setActiveTabId(newTabId);
+      showTerminalShell(newTabId);
     }
-  }, [tabs.length]);
+  }, [tabs.length, showTerminalShell]);
 
   const handleCloseTab = useCallback(
     async (tabId: string) => {
@@ -418,9 +444,10 @@ const App: React.FC = () => {
         { id: newTabId, title: getDefaultShellName(), isActive: true },
       ]);
       setActiveTabId(newTabId);
+      showTerminalShell(newTabId);
     }
     return newTabId;
-  }, []);
+  }, [showTerminalShell]);
 
   const handleCloseTerminal = useCallback(
     (tabId: string) => {
@@ -561,6 +588,21 @@ const App: React.FC = () => {
         onRenameTab={handleRenameTab}
         canAddTab={tabs.length < MAX_TABS}
       />
+
+      {shellNotice && (
+        <div
+          role="status"
+          className="flex items-center justify-between gap-4 px-4 py-2 border-b border-void-300 bg-void-100 text-xs font-mono"
+        >
+          <span>{shellNotice}</span>
+          <button
+            onClick={() => setShellNotice(null)}
+            className="text-crt-white/50 hover:text-crt-white transition-colors"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
 
       {/* Main content - Terminal + Preview layout */}
       <div className="flex-1 flex flex-col overflow-hidden relative">

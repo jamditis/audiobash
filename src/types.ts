@@ -2,17 +2,7 @@
 
 export type ApiProvider = 'gemini' | 'openai' | 'anthropic' | 'elevenlabs';
 
-export type ShellType = 'powershell' | 'cmd' | 'bash';
-
 export type ActivityState = 'active' | 'fading' | 'dim' | 'inactive' | 'done' | 'error';
-
-/** Array of valid shell types for iteration */
-export const SHELL_TYPES: readonly ShellType[] = ['powershell', 'cmd', 'bash'] as const;
-
-/** Type guard to check if a string is a valid ShellType */
-export function isShellType(value: string): value is ShellType {
-  return SHELL_TYPES.includes(value as ShellType);
-}
 
 export interface Shortcuts {
   toggleRecording: string;
@@ -47,6 +37,18 @@ export interface CreateTerminalResult {
   success: boolean;
   pid?: number;
   tabId: string;
+}
+
+export interface TerminalShell {
+  id: string;
+  label: string;
+  /** Name of the selected shell when it is not installed and this one started instead */
+  missing: string | null;
+}
+
+export interface ShellSettings {
+  shells: { id: string; label: string; installed: boolean }[];
+  selected: string;
 }
 
 export interface CloseTerminalResult {
@@ -118,6 +120,9 @@ export interface ElectronAPI {
   // Terminal tab management
   createTerminal: (tabId: string) => Promise<CreateTerminalResult>;
   closeTerminal: (tabId: string) => Promise<CloseTerminalResult>;
+  getTerminalShell: (tabId: string) => Promise<TerminalShell | null>;
+  getShellSettings: () => Promise<ShellSettings>;
+  setShell: (id: string) => Promise<{ success: boolean }>;
   getTerminalCount: () => Promise<TerminalCountResult>;
 
   // Terminal I/O (with tabId)

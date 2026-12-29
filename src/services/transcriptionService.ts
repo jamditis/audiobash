@@ -246,8 +246,10 @@ function buildAgentPrompt(
   const cwd = context?.cwd || 'unknown directory';
 
   // Determine which command style to use
-  const isWindows = context?.os === 'windows';
-  const isPowerShell = shell.toLowerCase().includes('powershell');
+  // Git Bash takes the Unix commands
+  const isWindows = context?.os === 'windows' && !/^bash/i.test(shell);
+  const isPowerShell =
+    shell.toLowerCase().includes('powershell') || shell.toLowerCase().includes('pwsh');
 
   let osSpecificExamples: string;
   if (isWindows && isPowerShell) {

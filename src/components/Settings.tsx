@@ -8,7 +8,7 @@ import {
   VocabularyEntry,
 } from '../services/transcriptionService';
 import { useTheme } from '../themes';
-import { Shortcuts, ShellType, SHELL_TYPES, isShellType } from '../types';
+import { Shortcuts, ShellSettings } from '../types';
 
 interface SettingsProps {
   isOpen: boolean;
@@ -36,7 +36,7 @@ const Settings: React.FC<SettingsProps> = ({ isOpen, onClose, onReplayOnboarding
   const [elevenlabsKey, setElevenlabsKey] = useState('');
   const [elevenlabsKeyInput, setElevenlabsKeyInput] = useState('');
 
-  const [shell, setShell] = useState<ShellType>('powershell');
+  const [shellSettings, setShellSettings] = useState<ShellSettings | null>(null);
   const [model, setModel] = useState<ModelId>('gemini-2.0-flash');
   const [autoSend, setAutoSend] = useState(true);
   const [previewBeforeExecute, setPreviewBeforeExecute] = useState(false);
@@ -136,14 +136,14 @@ const Settings: React.FC<SettingsProps> = ({ isOpen, onClose, onReplayOnboarding
       }
     });
 
+    window.electron?.getShellSettings().then(setShellSettings);
+
     // Load other settings from localStorage
-    const savedShell = localStorage.getItem('audiobash-shell');
     const savedModel = localStorage.getItem('audiobash-model');
     const savedAutoSend = localStorage.getItem('audiobash-autosend');
     const savedPreviewBeforeExecute = localStorage.getItem('audiobash-preview-before-execute');
     const savedScanlines = localStorage.getItem('audiobash-scanlines');
 
-    if (savedShell && isShellType(savedShell)) setShell(savedShell);
     if (savedModel) setModel(readStoredModelId());
     if (savedAutoSend !== null) setAutoSend(savedAutoSend === 'true');
     if (savedPreviewBeforeExecute !== null)
@@ -318,7 +318,7 @@ const Settings: React.FC<SettingsProps> = ({ isOpen, onClose, onReplayOnboarding
     }
 
     // Save other settings
-    localStorage.setItem('audiobash-shell', shell);
+    if (shellSettings) await window.electron?.setShell(shellSettings.selected);
     localStorage.setItem('audiobash-model', model);
     localStorage.setItem('audiobash-autosend', String(autoSend));
     localStorage.setItem('audiobash-preview-before-execute', String(previewBeforeExecute));
@@ -797,21 +797,26 @@ const Settings: React.FC<SettingsProps> = ({ isOpen, onClose, onReplayOnboarding
               Default shell
             </label>
             <div className="flex gap-2">
-              {SHELL_TYPES.map((s) => (
+              {shellSettings?.shells.map(({ id, label, installed }) => (
                 <button
-                  key={s}
-                  onClick={() => setShell(s)}
-                  className={`flex-1 py-1.5 text-xs font-mono uppercase border rounded transition-colors ${
-                    shell === s
+                  key={id}
+                  onClick={() => setShellSettings({ ...shellSettings, selected: id })}
+                  disabled={!installed}
+                  aria-pressed={shellSettings.selected === id}
+                  className={`flex-1 py-1.5 text-xs font-mono border rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
+                    shellSettings.selected === id
                       ? 'border-accent/50 bg-accent/10 text-accent'
                       : 'border-void-300 text-crt-white/50 hover:border-void-200'
                   }`}
                 >
-                  {s}
+                  {label}
+                  {!installed && <span className="block text-[10px]">Not installed</span>}
                 </button>
               ))}
             </div>
-            <div className="text-[10px] text-crt-white/30 mt-1">Restart app to change shell</div>
+            <div className="text-[10px] text-crt-white/30 mt-1">
+              Open terminals keep their shell. New terminals use this one.
+            </div>
           </div>
 
           {/* Auto-send toggle */}
