@@ -3,7 +3,8 @@
   "version": "3.4.2",
   "releasePolicy": {
     "appleTeamId": "5624SD289G",
-    "publicVersion": "3.4.0"
+    "publicVersion": "3.4.2",
+    "macPublicVersion": "3.4.0"
   },
   "description": "Voice-controlled terminal for Claude Code",
   "main": "electron/main.cjs",

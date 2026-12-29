@@ -163,6 +163,8 @@ If Gatekeeper warns or blocks the verified download, stop the release and invest
 
 Every release must attach the exact seven files from the verified release-candidate workflow: two macOS DMGs, two macOS zip files, one Windows installer, one Linux AppImage, and one Linux Debian package. Task 14 must download the workflow artifacts, verify their manifest and hashes again, and attach those same bytes. Do not rebuild files from a tag or reuse files from an earlier release.
 
+The owner can approve a release without Mac files when Apple blocks the Mac build. This is the only exception. The Windows and Linux jobs must pass on the exact commit. The aggregate check cannot run, so check the three files against the `SHA256-windows-x64.txt` and `SHA256-linux-x64.txt` files from the same run, attach those three files, and record this in the release evidence. For such a release, "seven files" in the later steps and the checklist means these three files, and the notes say which version stays the Mac download.
+
 ```bash
 node scripts/verify-release-artifact-set.cjs artifacts RELEASE_COMMIT OWNER/REPOSITORY RUN_ID RUN_ATTEMPT
 ```
@@ -190,7 +192,7 @@ Do not publish the draft until Task 14 downloads every attachment again and veri
 
 Do this only after the GitHub release is published, all seven direct asset URLs return the verified files, and the release manifest still passes. Freeze the previous release card, remove all `data-version` and `data-download` attributes from it, and author the new current release card. Update current release copy on the homepage, latest page, release page, and macOS page.
 
-Set `releasePolicy.publicVersion` in `package.json` to the top-level package version. Then synchronize, check, test, and review every generated documentation change:
+Set `releasePolicy.publicVersion` in `package.json` to the top-level package version. Set `releasePolicy.macPublicVersion` to the newest version that has Mac files. When a release has no Mac files, leave this version, the Mac text and the macOS page unchanged. Then synchronize, check, test, and review every generated documentation change:
 
 ```bash
 npm run version:sync
@@ -226,4 +228,5 @@ Commit and push the public activation separately. Confirm the deployed site reso
 - [ ] GitHub release published and all seven direct asset URLs returned the verified files
 - [ ] Previous release card frozen and the new current release card authored
 - [ ] `releasePolicy.publicVersion` advanced only after publication
+- [ ] `releasePolicy.macPublicVersion` advanced when the release has Mac files, and unchanged when it has none
 - [ ] Public activation tests, version check, deployed links, and hashes passed
