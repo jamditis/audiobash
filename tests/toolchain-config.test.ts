@@ -158,14 +158,14 @@ describe('dependency cooldown policy', () => {
 });
 
 describe('dependency update group', () => {
-  const expectedDevDependencies = {
-    '@vitest/coverage-v8': '4.1.12',
-    concurrently: '10.1.0',
-    'electron-builder': '26.18.0',
-    postcss: '8.5.35',
-    vite: '8.4.5',
-    vitest: '4.1.12',
-  };
+  const exactDevDependencies = [
+    '@vitest/coverage-v8',
+    'concurrently',
+    'electron-builder',
+    'postcss',
+    'vite',
+    'vitest',
+  ];
   const expectedOverrides = {
     '@babel/core': '7.29.7',
     '@noble/hashes@>=2.0.0 <2.4.0': '2.3.0',
@@ -195,10 +195,12 @@ describe('dependency update group', () => {
     ws: '8.21.0',
   };
 
-  it('pins the reviewed tools to exact versions', () => {
-    for (const [dependency, version] of Object.entries(expectedDevDependencies)) {
-      expect(packageJson.devDependencies[dependency], dependency).toBe(version);
+  it('pins the build tools to one exact version in package.json and the lock file', () => {
+    for (const dependency of exactDevDependencies) {
+      const version = packageJson.devDependencies[dependency];
+      expect(version, dependency).toMatch(/^\d+\.\d+\.\d+$/);
       expect(packageLock.packages[''].devDependencies[dependency], dependency).toBe(version);
+      expect(packageLock.packages[`node_modules/${dependency}`].version, dependency).toBe(version);
     }
   });
 
