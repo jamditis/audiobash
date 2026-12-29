@@ -86,13 +86,19 @@ const store = {
 };
 store.load();
 const ptyProcesses = new Map(); // Map of tabId -> ptyProcess
-const ptyShells = new Map(); // Map of tabId -> shell path the PTY was spawned with
+const ptyShells = new Map(); // Map of tabId -> resolveShell() result the PTY was spawned with
 const terminalOutputBuffers = new Map(); // Map of tabId -> recent output (last ~2000 chars)
 const terminalCwds = new Map(); // Map of tabId -> current working directory
 const terminalReady = new Set(); // Set of tabIds whose renderer xterm is mounted and listening
 
 // Shell selection + safe cd-command quoting (extracted so it can be unit-tested in isolation).
-const { getDefaultShell, buildCdCommand } = require('./shellQuote.cjs');
+const {
+  getDefaultShell,
+  listShells,
+  resolveShell,
+  readGitBashCwd,
+  buildCdCommand,
+} = require('./shellQuote.cjs');
 let mainWindow = null;
 let tray = null;
 let localWhisperLifecycle = null;
@@ -785,7 +791,11 @@ function spawnShell(tabId) {
   }
 
   // Determine shell
-  const shell = getDefaultShell();
+  const terminalShell = resolveShell(store.get('defaultShell'));
+  const shell = terminalShell.path;
+  if (terminalShell.missing) {
+    ptyLog.warn('Selected shell is not installed', { selected: terminalShell.missing, shell });
+  }
 
   try {
     // Spawn PTY process
@@ -801,7 +811,7 @@ function spawnShell(tabId) {
 
     // Store the process and initialize buffers
     ptyProcesses.set(tabId, ptyProcess);
-    ptyShells.set(tabId, shell);
+    ptyShells.set(tabId, terminalShell);
     terminalOutputBuffers.set(tabId, '');
     terminalCwds.set(tabId, os.homedir());
 
@@ -821,8 +831,10 @@ function spawnShell(tabId) {
         const cwdMatch = data.match(
           /(?:PS\s+)?([A-Za-z]:\\[^\r\n>]*|\/[^\r\n$#>]*?)(?:\s*[>$#]|>)/,
         );
-        if (cwdMatch && cwdMatch[1]) {
-          const newCwd = cwdMatch[1].trim();
+        const isGitBash = process.platform === 'win32' && terminalShell.id === 'bash';
+        const detectedCwd = isGitBash ? readGitBashCwd(data) : cwdMatch?.[1];
+        if (detectedCwd) {
+          const newCwd = detectedCwd.trim();
           if (newCwd && newCwd !== terminalCwds.get(tabId)) {
             terminalCwds.set(tabId, newCwd);
             // Track as recent directory
@@ -897,6 +909,28 @@ function setupIPC() {
   ipcMain.handle('close-terminal', async (_, tabId) => {
     const success = killShell(tabId);
     return { success, tabId };
+  });
+
+  // The shell that this terminal runs, and the selected one if it was not installed
+  ipcMain.handle('get-terminal-shell', async (_, tabId) => {
+    const shell = ptyShells.get(tabId);
+    return shell ? { id: shell.id, label: shell.label, missing: shell.missing } : null;
+  });
+
+  ipcMain.handle('get-shell-settings', async () => {
+    const shells = listShells().map(({ id, label, path: file }) => ({
+      id,
+      label,
+      installed: file !== null,
+    }));
+    const saved = store.get('defaultShell');
+    return { shells, selected: shells.some(({ id }) => id === saved) ? saved : shells[0].id };
+  });
+
+  ipcMain.handle('set-shell', async (_, id) => {
+    if (!listShells().some((shell) => shell.id === id)) return { success: false };
+    store.set('defaultShell', id);
+    return { success: true };
   });
 
   ipcMain.handle('get-terminal-count', async () => {
@@ -1014,8 +1048,8 @@ function setupIPC() {
     const platform = process.platform;
     const osType = platform === 'win32' ? 'windows' : platform === 'darwin' ? 'mac' : 'linux';
 
-    // Get shell type
-    const shell = platform === 'win32' ? 'powershell' : process.env.SHELL || 'bash';
+    // The shell this terminal runs
+    const shell = ptyShells.get(tabId)?.path || getDefaultShell();
 
     // Extract last command and potential error from output
     let lastCommand = '';
@@ -1094,7 +1128,7 @@ function setupIPC() {
 
     // Quote the path for the shell this PTY was actually spawned with (recorded in ptyShells), not
     // a guess from process.platform, so the quoting can never mismatch the running shell.
-    const shell = ptyShells.get(tabId) || getDefaultShell();
+    const shell = ptyShells.get(tabId)?.path || getDefaultShell();
     const { command, error } = buildCdCommand(shell, dir);
     if (error) return { success: false, error };
     ptyProcess.write(`${command}\r`);

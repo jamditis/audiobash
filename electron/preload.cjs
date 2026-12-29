@@ -79,9 +79,8 @@ contextBridge.exposeInMainWorld('electron', {
 
   /**
    * Creates a new terminal instance with the specified tab ID.
-   * Spawns a new PTY (pseudo-terminal) process running the system shell.
-   * On macOS, uses the user's default shell ($SHELL, typically zsh).
-   * On Windows, uses PowerShell.
+   * Spawns a new PTY (pseudo-terminal) process running the shell selected in
+   * Settings, or the default shell when the selected one is not installed.
    *
    * @function createTerminal
    * @memberof window.electron
@@ -94,6 +93,24 @@ contextBridge.exposeInMainWorld('electron', {
    * }
    */
   createTerminal: (tabId) => ipcRenderer.invoke('create-terminal', tabId),
+
+  /**
+   * Gets the shell a terminal runs. `missing` names the selected shell when it is not installed.
+   * @returns {Promise<{id: string, label: string, missing: string|null}|null>}
+   */
+  getTerminalShell: (tabId) => ipcRenderer.invoke('get-terminal-shell', tabId),
+
+  /**
+   * Gets the shells this platform supports and the selected one.
+   * @returns {Promise<{shells: {id: string, label: string, installed: boolean}[], selected: string}>}
+   */
+  getShellSettings: () => ipcRenderer.invoke('get-shell-settings'),
+
+  /**
+   * Selects the shell for new terminals by its id from getShellSettings().
+   * @returns {Promise<{success: boolean}>}
+   */
+  setShell: (id) => ipcRenderer.invoke('set-shell', id),
 
   /**
    * Closes and destroys a terminal instance.
