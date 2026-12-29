@@ -12,7 +12,7 @@ Keep the exact Electron contract checks and verify native PTY binaries and signe
 
 The [v3.4.1 release evidence](releases/v3.4.1.md) records the earlier Electron 43.8.3 candidate and its package checks.
 
-When compatible package updates change an exact pin, update the corresponding toolchain assertion from the reviewed package version. Keep assertions for the supported toolchain and security overrides intact. Run formatting, lint, type checks, the relevant tests, and a production renderer build; require Linux CI and both process lifecycle platforms before merge.
+The toolchain test requires an exact version for each build tool, and the same version in `package.json` and the lock file. It does not repeat the number, so a reviewed bump needs no test change. Electron and the security overrides keep their exact assertions. Update those from the reviewed package version. Run formatting, lint, type checks, the relevant tests, and a production renderer build; require Linux CI and both process lifecycle platforms before merge.
 
 With electron-builder 26.18.0, app-builder-lib uses its own compatible noble-hashes 1.8.0 dependency. The major 2 security override still protects major 2 consumers; historical release evidence describes the dependency graph at that release. Keep the packager and PKI.js dependency contracts covered when updating this group.
 
