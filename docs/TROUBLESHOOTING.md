@@ -130,7 +130,7 @@ Versions before v2.4.0 had this problem ([#29](https://github.com/jamditis/audio
 2. If you built AudioBash from source and it still crashes, check the permission and signature of `spawn-helper`:
    ```bash
    # Find spawn-helper in the built app
-   find dist/mac-arm64/AudioBash.app -name "spawn-helper"
+   find release/mac-arm64/AudioBash.app -name "spawn-helper"
 
    # Check that it has execute permission and a valid signature
    ls -la <path-to-spawn-helper>
