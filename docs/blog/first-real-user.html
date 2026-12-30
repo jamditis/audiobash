@@ -3,25 +3,25 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Someone filed a bug and it made my week // AUDIOBASH BLOG</title>
-    <meta name="description" content="AudioBash got its first real user, who found a crash on Apple Silicon. Here's what that felt like and how we fixed it.">
+    <title>The first outside bug report was a crash on an M1 Mac // AUDIOBASH BLOG</title>
+    <meta name="description" content="A stranger reported that AudioBash crashed on an M1 Mac. My own build step had broken a code signature, and v2.4.0 fixed it.">
 
     <!-- Open Graph -->
-    <meta property="og:title" content="Someone filed a bug and it made my week - AudioBash Blog">
-    <meta property="og:description" content="AudioBash got its first real user, who found a crash on Apple Silicon. Here's what that felt like and how we fixed it.">
+    <meta property="og:title" content="The first outside bug report was a crash on an M1 Mac">
+    <meta property="og:description" content="A stranger reported that AudioBash crashed on an M1 Mac. My own build step had broken a code signature, and v2.4.0 fixed it.">
     <meta property="og:type" content="article">
     <meta property="og:url" content="https://audiobash.app/blog/first-real-user.html">
     <meta property="og:image" content="https://audiobash.app/og-image.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="AudioBash first-user bug article">
+    <meta property="og:image:alt" content="Article about the first outside bug report for AudioBash">
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Someone filed a bug and it made my week">
-    <meta name="twitter:description" content="AudioBash got its first real user, who found a crash on Apple Silicon. Here's how we fixed it.">
+    <meta name="twitter:title" content="The first outside bug report was a crash on an M1 Mac">
+    <meta name="twitter:description" content="A stranger reported that AudioBash crashed on an M1 Mac. My own build step had broken a code signature, and v2.4.0 fixed it.">
     <meta name="twitter:image" content="https://audiobash.app/og-image.png">
-    <meta name="twitter:image:alt" content="AudioBash first-user bug article">
+    <meta name="twitter:image:alt" content="Article about the first outside bug report for AudioBash">
 
     <!-- Favicon -->
     <link rel="icon" type="image/svg+xml" href="../favicon.svg">
@@ -232,8 +232,8 @@
                     <span>/</span>
                     <span>February 14, 2026</span>
                 </div>
-                <h1 class="font-display text-4xl md:text-5xl text-chrome mb-6">Someone filed a bug and it made my week</h1>
-                <p class="text-xl text-gray-400 border-l-2 border-accent pl-4">The first outside user, a crash on Apple Silicon, and what it taught me about building in the open.</p>
+                <h1 class="font-display text-4xl md:text-5xl text-chrome mb-6">The first outside bug report was a crash on an M1 Mac</h1>
+                <p class="text-xl text-gray-400 border-l-2 border-accent pl-4">A stranger reported that AudioBash crashed on an M1 Mac. My own build step had broken a code signature, and v2.4.0 fixed it.</p>
 
                 <div class="flex items-center gap-4 mt-6 pt-6 border-t border-white/10">
                     <div class="flex items-center gap-2">
@@ -242,112 +242,34 @@
                     </div>
                     <div class="flex items-center gap-2 text-sm text-gray-500">
                         <i data-lucide="clock" class="w-4 h-4"></i>
-                        <span>6 min read</span>
+                        <span>2 min read</span>
                     </div>
                 </div>
             </header>
 
             <!-- Article Content -->
             <div class="prose-void">
-
-                <p>Two months into building AudioBash, I got a GitHub notification that stopped me mid-sentence.</p>
-
-                <p>Issue #29: "App crashes on launch (Apple Silicon)"</p>
-
-                <p>Someone had downloaded AudioBash. Someone who wasn't me. They'd installed it on their Mac, tried to open it, and it crashed immediately. Then they took the time to file an issue about it.</p>
-
-                <p>I know that sounds like a bad thing. It wasn't. It was the best notification I'd gotten since starting this project.</p>
-
-                <h2>Why a bug report felt like a gift</h2>
-
-                <p>When you're building something alone, for yourself, you exist in a bubble. You know the app works on your machine. You know it works the way you use it. But you have no idea if anyone else cares, or if the thing even runs outside your specific setup.</p>
-
-                <p>A bug report means someone cared enough to try. And then cared enough to tell you it was broken instead of just closing the tab and moving on.</p>
-
-                <p>Most people who hit a crash on launch would never come back. This person opened an issue. That's a small act, but it meant everything to a solo developer with zero users.</p>
-
-                <h2>The bug</h2>
-
-                <p>The crash was silent. No error dialog, no crash report &mdash; the app just didn't open. On an M1 Mac, double-click the .dmg, drag to Applications, launch. Nothing.</p>
-
-                <p>I'd built macOS support back in January and tested it on my own M1 MacBook Pro. It worked. So what changed?</p>
-
-                <p>The difference was how the app got to the machine. When you build an Electron app locally with <code>npm run electron:build</code>, the resulting binary isn't quarantined. macOS trusts it because you built it yourself. But when someone downloads a .dmg from GitHub Releases, macOS marks it with a quarantine flag. And quarantined apps on Apple Silicon face stricter checks.</p>
-
-                <p>Specifically: code signature validation.</p>
-
-                <h2>The root cause</h2>
-
-                <p>AudioBash uses <a href="https://github.com/niccoloZaffworki/node-pty">node-pty</a> to spawn shell processes. It's a native module &mdash; compiled C++ code that interfaces with the operating system's terminal subsystem. On macOS, native binaries have code signatures. Apple Silicon (ARM64) enforces these signatures more strictly than Intel.</p>
-
-                <p>Here's what was happening:</p>
-
-                <p>During the build process, I had an <code>afterPack</code> script that ran <code>chmod</code> on the node-pty binaries to make sure they had the right permissions. Standard stuff. But on ARM64, running <code>chmod</code> on a signed binary <strong>invalidates its code signature</strong>.</p>
-
-                <p>The binary was fine. The permissions were fine. But the signature was broken, and macOS refused to load it.</p>
-
-<pre><code># The problem: chmod invalidates ARM64 code signatures
-chmod 755 node_modules/node-pty/build/Release/pty.node
-# ^ This breaks the signature on Apple Silicon
-
-# The fix: re-sign after chmod
-chmod 755 node_modules/node-pty/build/Release/pty.node
-codesign --force --sign - node_modules/node-pty/build/Release/pty.node
-# ^ Ad-hoc signing restores the signature</code></pre>
-
-                <p>That's it. One line. <code>codesign --force --sign -</code> after the <code>chmod</code>. Ad-hoc signing (the <code>-</code> means "sign with no identity") is enough for macOS to accept the binary from a quarantined app.</p>
-
-                <h2>The second problem</h2>
-
-                <p>While digging into the crash, I found a second issue. The app's <code>app.whenReady()</code> handler &mdash; the function that runs when Electron finishes starting up &mdash; had no error handling. If anything threw during initialization, the app died silently. No log. No dialog. Just gone.</p>
-
-                <p>I added a try-catch around the initialization, a global error handler for uncaught exceptions, and a guard around the tray icon creation (which was trying to access a window that didn't exist yet if the main window failed to create).</p>
-
-                <p>None of these were exotic fixes. They're the kind of defensive code you'd expect in any production app. I just hadn't written them because the app had never crashed on me.</p>
-
-                <h2>Shipping the fix</h2>
-
-                <p>I pushed v2.4.0 the same day. The fix was two changes:</p>
-
-                <ol>
-                    <li>Re-sign node-pty binaries after <code>chmod</code> in the afterPack script</li>
-                    <li>Add error handling to the app initialization path</li>
-                </ol>
-
-                <p>I also upgraded Electron from 35 to 39, which fixed a separate GPU rendering lag on macOS Tahoe. And I hardened the transcription pipeline with rate limiting and input validation, since I was already in there fixing things.</p>
-
-                <p>The whole cycle &mdash; from issue filed to fix released &mdash; was less than a day.</p>
-
+                <p>On February 6, I got a GitHub notification for <a href="https://github.com/jamditis/audiobash/issues/29">issue #29</a>, titled "Fails to launch." Someone had installed AudioBash on an M1 Mac, and it crashed immediately. "This app seems really cool, but I cannot get it to run," they wrote.</p>
+                <p>They had already read the manual, run the terminal command it gave for Mac security settings, and copied the system logs into the report.</p>
+                <p>I'd been building AudioBash by myself for two months, and this was the first issue from anyone else. It was the best notification I'd gotten since I started. Most people who hit a crash on launch would close the app and never come back. This person took the time to tell me.</p>
+                <h2>My build step broke the signature</h2>
+                <p>I added macOS support in January and tested it on my own M1 MacBook Pro, where it worked.</p>
+                <p>AudioBash starts your shell through a library called <a href="https://github.com/microsoft/node-pty">node-pty</a>, which has a small helper program named <code>spawn-helper</code>. In v2.0.2, I'd fixed an earlier launch problem by running <code>chmod</code> on that file during the build, so that macOS would let it run.</p>
+                <p>That <code>chmod</code> step invalidated the file's code signature. Apple Silicon Macs require a valid signature on every native program, so macOS stopped it right away. The fix signs the file again after the permission change:</p>
+<pre><code>chmod 755 spawn-helper
+codesign --force --sign - spawn-helper</code></pre>
+                <p>The <code>-</code> after <code>--sign</code> means ad hoc signing, which doesn't use a developer certificate.</p>
+                <h2>The app failed without a message</h2>
+                <p>I found a second problem while I was looking for the first one. The code that runs when Electron finishes starting had no error handling, so any error there closed the app without a message or a log entry. I'd never noticed, because the app had never crashed on me.</p>
+                <p>AudioBash now logs a startup error and still tries to open its window. It also starts without a tray icon if it can't load the image, because an empty icon can crash the app on a Mac.</p>
+                <h2>Releasing v2.4.0</h2>
+                <p>I committed both fixes a little after 10 p.m. on February 13. Then I built the app, checked that it opened on my M1 MacBook Pro, and released v2.4.0 at 11:28 p.m. That version also moved from Electron 35 to 39, which fixed a separate GPU lag on macOS Tahoe.</p>
+                <p>The next day, I found that downloaded copies still didn't open reliably on Apple Silicon. macOS puts a quarantine flag on an app that you download and checks it more strictly than one you built yourself. I'd tested a copy that I built on my own Mac, so I hadn't seen the problem.</p>
+                <p>AudioBash needs a Developer ID certificate, and Apple has to notarize it. I've enrolled in the Apple Developer Program, which costs $99 a year, and I reopened the issue until the certificate comes through. For now, building from source is the most reliable way to run AudioBash on an Apple Silicon Mac.</p>
                 <div class="insight-box">
-                    <p class="text-chrome mb-0">When you're a solo dev, you can ship a fix the same day someone reports a bug. No sprint planning. No ticket queue. No waiting for the next release train. Someone says "this is broken," and you fix it. That feedback loop is addictive.</p>
+                    <p class="text-chrome mb-0">Update: AudioBash v3.1.0, released March 11, 2026, was the first version signed with the certificate. Version 3.3.0, released June 8, 2026, was the first that Apple notarized.</p>
                 </div>
-
-                <h2>What I learned</h2>
-
-                <h3>Build from source works, downloads might not</h3>
-
-                <p>This is specific to macOS and Electron, but worth knowing: an app that runs perfectly when built locally can crash when downloaded. The quarantine flag changes the security context. If you distribute unsigned macOS apps, you need to test the actual download path, not just the build output.</p>
-
-                <h3>Native modules are a minefield on Apple Silicon</h3>
-
-                <p>ARM64 enforces code signatures at the kernel level. Any post-build step that modifies a binary &mdash; <code>chmod</code>, <code>strip</code>, patching &mdash; will break the signature. You have to re-sign. This isn't well-documented, and it took hours of research to piece together.</p>
-
-                <h3>Silent crashes are the worst crashes</h3>
-
-                <p>An app that shows an error message is better than an app that does nothing. Users can report an error. They can't report "I double-clicked and nothing happened." Add global error handlers. Log to a file. Show a dialog. Do something.</p>
-
-                <h3>The first user matters more than the first feature</h3>
-
-                <p>Before issue #29, AudioBash had 30 releases, 721 tests, cross-platform support, and five transcription providers. None of that mattered until someone other than me tried to use it. The real test of software isn't whether it passes your test suite. It's whether it runs on someone else's machine.</p>
-
-                <h2>Building in the open</h2>
-
-                <p>I could have built AudioBash as a private project forever. I almost did. It's a personal tool &mdash; I built it because I needed it, and I'd use it regardless of whether anyone else does.</p>
-
-                <p>But putting it on GitHub and making releases public created this feedback loop that I didn't expect. One bug report from one user taught me more about macOS code signing than weeks of reading documentation. And fixing that bug made the app better for everyone who tries it next.</p>
-
-                <p>The app is at <a href="https://github.com/jamditis/audiobash">github.com/jamditis/audiobash</a>. If you're on a Mac (or Windows) and use voice with your terminal, try it out. And if it crashes, please file an issue. I mean that.</p>
-
+                <p>If AudioBash crashes on your computer, please <a href="https://github.com/jamditis/audiobash/issues">file an issue</a>.</p>
             </div>
 
             <!-- Article Footer -->

@@ -1,35 +1,34 @@
 <!DOCTYPE html>
 <!--
-  audiobash — https://audiobash.app
-  a voice-controlled terminal for developers. speak commands, execute instantly.
-  because typing is just slow talking.
+  audiobash: https://audiobash.app
+  a voice-controlled terminal for windows, macos, and linux.
 
   stack: static html, tailwind cdn, lucide icons, chakra petch + share tech mono (google fonts)
-  built by: joe amditis  —  jamditis@gmail.com
+  built by: joe amditis (jamditis@gmail.com)
 -->
 <html lang="en" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AUDIOBASH // Voice-controlled terminal</title>
-    <meta name="description" content="Voice-controlled terminal for developers. Speak commands, execute instantly. Available for Windows, macOS, and Linux.">
+    <meta name="description" content="AudioBash is a terminal that you control with your voice. It turns your speech into text or commands and runs on Windows, macOS, and Linux.">
 
     <!-- Open Graph -->
-    <meta property="og:title" content="AudioBash - Voice-controlled terminal">
-    <meta property="og:description" content="Speak commands and watch them run. Multi-tab terminal with voice transcription from Gemini, ElevenLabs, or local Whisper. Windows, macOS, and Linux.">
+    <meta property="og:title" content="AudioBash: Voice-controlled terminal">
+    <meta property="og:description" content="AudioBash types your speech into a terminal. It transcribes with Gemini, ElevenLabs, or local Whisper and runs on Windows, macOS, and Linux.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://audiobash.app/">
     <meta property="og:image" content="https://audiobash.app/og-image.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="AudioBash — voice-controlled terminal for developers">
+    <meta property="og:image:alt" content="AudioBash voice-controlled terminal">
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="AudioBash - Voice-controlled terminal">
-    <meta name="twitter:description" content="Speak commands and watch them run. Multi-tab terminal with voice transcription from Gemini, ElevenLabs, or local Whisper. Windows, macOS, and Linux.">
+    <meta name="twitter:title" content="AudioBash: Voice-controlled terminal">
+    <meta name="twitter:description" content="AudioBash types your speech into a terminal. It transcribes with Gemini, ElevenLabs, or local Whisper and runs on Windows, macOS, and Linux.">
     <meta name="twitter:image" content="https://audiobash.app/og-image.png">
-    <meta name="twitter:image:alt" content="AudioBash — voice-controlled terminal for developers">
+    <meta name="twitter:image:alt" content="AudioBash voice-controlled terminal">
 
     <!-- Favicon -->
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -253,14 +252,14 @@
                 <!-- NEW: Version Badge -->
                 <a href="latest.html" class="inline-flex items-center gap-2 px-4 py-2 bg-accent/10 border border-accent/30 text-accent text-sm font-mono mb-6 hover:bg-accent/20 transition-colors">
                     <span class="w-2 h-2 bg-accent rounded-full animate-pulse"></span>
-                    <span>v3.4.2</span> — your default shell and security updates
+                    <span>v3.4.2</span>: default shell fix and security updates
                     <i data-lucide="arrow-right" class="w-4 h-4"></i>
                 </a>
 
                 <h2 class="font-display text-5xl md:text-7xl text-chrome mb-6 glitch-text" data-text="SPEAK_EXECUTE">SPEAK_EXECUTE</h2>
 
                 <p class="text-gray-400 text-lg md:text-xl font-mono max-w-2xl mx-auto mb-8">
-                    Voice-controlled terminal for developers. Speak your commands naturally and watch them run. Multi-tab terminals, split panes, and your choice of AI provider.
+                    AudioBash is a terminal that you control with your voice. Say a command and AudioBash types it into the terminal and runs it. You can choose which service transcribes your speech.
                 </p>
 
                 <!-- Platform Download Buttons -->
@@ -345,7 +344,6 @@
             <div class="max-w-4xl mx-auto">
                 <div class="text-center mb-8">
                     <h3 class="font-display text-2xl text-accent mb-2">NEW IN v3.4.2</h3>
-                    <p class="text-gray-500 font-mono">Your default shell, a more reliable voice shortcut, and security updates</p>
                 </div>
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-center">
                     <div class="p-4">
@@ -356,12 +354,12 @@
                     <div class="p-4">
                         <div class="text-3xl mb-2 font-mono" style="color: #3399ff;">///</div>
                         <h4 class="font-display text-chrome mb-1">Voice shortcut</h4>
-                        <p class="text-gray-500 text-sm">The shortcut reads the current recording state before it acts.</p>
+                        <p class="text-gray-500 text-sm">Fixes a timing error that could make the shortcut act on an old recording state.</p>
                     </div>
                     <div class="p-4">
                         <div class="text-3xl mb-2 font-mono" style="color: #ff3333;">///</div>
                         <h4 class="font-display text-chrome mb-1">Security updates</h4>
-                        <p class="text-gray-500 text-sm">Electron 43.10.1 includes current fixes.</p>
+                        <p class="text-gray-500 text-sm">Moves to Electron 43.10.1, which has current security fixes.</p>
                     </div>
                 </div>
             </div>
@@ -373,7 +371,7 @@
 
                 <div class="text-center mb-16">
                     <h3 class="font-display text-3xl text-chrome mb-4">SYSTEM_CAPABILITIES</h3>
-                    <p class="text-gray-500 font-mono">Everything you need to control your terminal with voice</p>
+                    <p class="text-gray-500 font-mono">What you can do with AudioBash</p>
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -384,7 +382,7 @@
                             <i data-lucide="mic" class="w-6 h-6 text-accent"></i>
                         </div>
                         <h4 class="font-display text-lg text-chrome mb-2">VOICE_RECOGNITION</h4>
-                        <p class="text-gray-500 text-sm">Multiple AI providers: Gemini 2.0/2.5 Flash, ElevenLabs Scribe (real-time or batch), or local Whisper after FFmpeg is on PATH and its binary and model are downloaded. Parakeet is also supported if you run your own NVIDIA GPU server. Choose your engine.</p>
+                        <p class="text-gray-500 text-sm">Transcribe with Gemini 2.0 or 2.5 Flash, or with ElevenLabs Scribe in real-time or batch mode. Local Whisper works offline after you install FFmpeg and download the model. You can also use Parakeet on your own NVIDIA GPU server.</p>
                     </div>
 
                     <!-- Feature 2 -->
@@ -393,7 +391,7 @@
                             <i data-lucide="layout-grid" class="w-6 h-6 text-ice"></i>
                         </div>
                         <h4 class="font-display text-lg text-chrome mb-2">SPLIT_VIEW</h4>
-                        <p class="text-gray-500 text-sm">Up to 4 terminals visible at once. 5 layout modes: single, horizontal, vertical, 2x2 grid, 1+2. Resizable panes.</p>
+                        <p class="text-gray-500 text-sm">See up to four terminals at once. Choose one of five layouts, then drag the dividers to resize the panes.</p>
                     </div>
 
                     <!-- Feature 3 -->
@@ -402,7 +400,7 @@
                             <i data-lucide="folder" class="w-6 h-6 text-signal"></i>
                         </div>
                         <h4 class="font-display text-lg text-chrome mb-2">QUICK_NAV</h4>
-                        <p class="text-gray-500 text-sm">Jump to recent or favorite directories with one click. Star your project folders for instant access.</p>
+                        <p class="text-gray-500 text-sm">Go to a recent or favorite folder with one click. Star a folder to keep it in the list.</p>
                     </div>
 
                     <!-- Feature 4 -->
@@ -411,7 +409,7 @@
                             <i data-lucide="brain" class="w-6 h-6 text-accent"></i>
                         </div>
                         <h4 class="font-display text-lg text-chrome mb-2">CONTEXT_AWARE</h4>
-                        <p class="text-gray-500 text-sm">Agent mode understands your environment: current directory, recent output, errors. Smarter commands.</p>
+                        <p class="text-gray-500 text-sm">Say what you want in plain English, and agent mode writes the command. It uses your current folder, recent output, and errors.</p>
                     </div>
 
                     <!-- Feature 5 -->
@@ -420,7 +418,7 @@
                             <i data-lucide="terminal" class="w-6 h-6 text-ice"></i>
                         </div>
                         <h4 class="font-display text-lg text-chrome mb-2">CLAUDE_CODE</h4>
-                        <p class="text-gray-500 text-sm">Detects Claude Code /voice mode and hands off cleanly: shows a [CC /voice] badge and pauses the built-in mic so the two never fight.</p>
+                        <p class="text-gray-500 text-sm">When Claude Code's /voice mode is on, AudioBash shows a [CC /voice] badge and turns off its own mic button in that pane.</p>
                     </div>
 
                     <!-- Feature 6 -->
@@ -429,7 +427,7 @@
                             <i data-lucide="eye" class="w-6 h-6 text-signal"></i>
                         </div>
                         <h4 class="font-display text-lg text-chrome mb-2">PREVIEW_PANE</h4>
-                        <p class="text-gray-500 text-sm">Embedded web preview for localhost dev servers. Auto-refresh on file changes. Screenshot capture.</p>
+                        <p class="text-gray-500 text-sm">Open a localhost page, HTML, Markdown, or an image next to your terminal. The preview reloads when a local file changes, and you can take a screenshot of it.</p>
                     </div>
 
                 </div>
@@ -442,7 +440,7 @@
 
                 <div class="text-center mb-16">
                     <h3 class="font-display text-3xl text-chrome mb-4">OPERATION_SEQUENCE</h3>
-                    <p class="text-gray-500 font-mono">Three steps to voice-powered productivity</p>
+                    <p class="text-gray-500 font-mono">How to run a command with your voice</p>
                 </div>
 
                 <div class="space-y-8">
@@ -451,7 +449,7 @@
                         <div class="w-16 h-16 bg-accent text-black font-display font-bold text-2xl flex items-center justify-center shrink-0 clip-notch">01</div>
                         <div class="min-w-0 flex-1">
                             <h4 class="font-display text-xl text-chrome mb-2">ACTIVATE</h4>
-                            <p class="text-gray-400 font-mono">Press your configured hotkey (Alt+S on Windows, Option+S on Mac) to start voice capture. The floating overlay appears.</p>
+                            <p class="text-gray-400 font-mono">Press Alt+S on Windows or Linux, or Option+S on a Mac. The voice panel opens and starts to record.</p>
                         </div>
                     </div>
 
@@ -459,7 +457,7 @@
                         <div class="w-16 h-16 bg-ice text-black font-display font-bold text-2xl flex items-center justify-center shrink-0 clip-notch">02</div>
                         <div class="min-w-0 flex-1">
                             <h4 class="font-display text-xl text-chrome mb-2">SPEAK</h4>
-                            <p class="text-gray-400 font-mono">Say your command naturally. "List all JavaScript files" or "Git status". The AI transcribes and converts.</p>
+                            <p class="text-gray-400 font-mono">Say "git status". In agent mode, you can also say "List all JavaScript files", and the AI writes the command.</p>
                         </div>
                     </div>
 
@@ -467,7 +465,7 @@
                         <div class="w-16 h-16 bg-signal text-black font-display font-bold text-2xl flex items-center justify-center shrink-0 clip-notch">03</div>
                         <div class="min-w-0 flex-1">
                             <h4 class="font-display text-xl text-chrome mb-2">EXECUTE</h4>
-                            <p class="text-gray-400 font-mono">The command runs in your active terminal and the results come back in place. Hands stay on the keyboard.</p>
+                            <p class="text-gray-400 font-mono">Press the shortcut again to stop. The command runs in your active terminal.</p>
                         </div>
                     </div>
 
@@ -483,7 +481,7 @@
                     <div class="absolute top-0 right-0 w-64 h-64 bg-accent/5 blur-3xl"></div>
 
                     <h3 class="font-display text-4xl text-chrome mb-4 relative">INITIALIZE_NOW</h3>
-                    <p class="text-gray-400 font-mono mb-8 relative">Free and open source. Windows, macOS, and Linux ready.</p>
+                    <p class="text-gray-400 font-mono mb-8 relative">AudioBash is free and open source. Download it for Windows, macOS, or Linux.</p>
 
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-6 relative mb-8">
                         <!-- Windows -->
@@ -565,24 +563,24 @@
                     <div>
                         <h4 class="font-display text-lg text-chrome mb-4 flex items-center gap-2">
                             <i data-lucide="monitor" class="w-5 h-5 text-ice"></i>
-                            Windows Installation
+                            Windows installation
                         </h4>
                         <ol class="text-gray-400 text-sm space-y-2 list-decimal list-inside">
                             <li>Download the .exe installer</li>
-                            <li>Run the installer (may need to click "More info" → "Run anyway")</li>
-                            <li>Launch AudioBash from Start Menu</li>
+                            <li>Run the installer. If Windows shows a warning, click "More info" → "Run anyway"</li>
+                            <li>Open AudioBash from the Start menu</li>
                             <li>Add your API key in Settings (gear icon)</li>
                         </ol>
                     </div>
                     <div>
                         <h4 class="font-display text-lg text-chrome mb-4 flex items-center gap-2">
                             <i data-lucide="apple" class="w-5 h-5 text-apple"></i>
-                            macOS Installation
+                            macOS installation
                         </h4>
                         <ol class="text-gray-400 text-sm space-y-2 list-decimal list-inside">
                             <li>Download the .dmg for your Mac type</li>
-                            <li>Open DMG, drag AudioBash to Applications</li>
-                            <li>Open AudioBash normally. The v3.4.2 app is signed and notarized by Apple.</li>
+                            <li>Open the DMG and drag AudioBash to Applications</li>
+                            <li>Open AudioBash. The v3.4.2 app is signed and notarized by Apple</li>
                             <li>Grant microphone permission when prompted</li>
                         </ol>
                     </div>
@@ -647,9 +645,9 @@
     </script>
     <script>
       console.log('%c AUDIOBASH ', 'background: #ff3333; color: #050505; font-weight: bold; font-size: 16px; padding: 4px 8px; border-radius: 4px;')
-      console.log('%c speak commands. execute instantly. hands stay on the keys. ', 'color: #00f0ff; font-style: italic; font-size: 13px;')
+      console.log('%c a voice-controlled terminal for windows, macos, and linux. ', 'color: #00f0ff; font-style: italic; font-size: 13px;')
       console.log('%c stack: static html + tailwind cdn + lucide icons', 'color: #999; font-size: 11px;')
-      console.log('%c built by joe amditis  —  jamditis@gmail.com', 'color: #999; font-size: 11px;')
+      console.log('%c built by joe amditis (jamditis@gmail.com)', 'color: #999; font-size: 11px;')
     </script>
 </body>
 </html>

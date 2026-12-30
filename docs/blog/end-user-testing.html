@@ -3,25 +3,25 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>How I learned to break my own app // AUDIOBASH BLOG</title>
-    <meta name="description" content="A practical guide to end-user testing with Claude Code. Learn to stress-test your apps like non-technical users.">
+    <title>How I stress-tested AudioBash on a Mac // AUDIOBASH BLOG</title>
+    <meta name="description" content="I opened AudioBash three times at once, pasted 50,000 characters, shrank its window, and force-quit it. Then I put the tests in a script.">
 
     <!-- Open Graph -->
-    <meta property="og:title" content="How I learned to break my own app - AudioBash Blog">
-    <meta property="og:description" content="A practical guide to end-user testing with Claude Code. Stress-test your apps like non-technical users.">
+    <meta property="og:title" content="How I stress-tested AudioBash on a Mac">
+    <meta property="og:description" content="I opened AudioBash three times at once, pasted 50,000 characters, shrank its window, and force-quit it. Then I put the tests in a script.">
     <meta property="og:type" content="article">
     <meta property="og:url" content="https://audiobash.app/blog/end-user-testing.html">
     <meta property="og:image" content="https://audiobash.app/og-image.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="AudioBash end-user testing article">
+    <meta property="og:image:alt" content="Article about stress-testing AudioBash on a Mac">
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="How I learned to break my own app">
-    <meta name="twitter:description" content="A practical guide to end-user testing with Claude Code. Stress-test your apps like non-technical users.">
+    <meta name="twitter:title" content="How I stress-tested AudioBash on a Mac">
+    <meta name="twitter:description" content="I opened AudioBash three times at once, pasted 50,000 characters, shrank its window, and force-quit it. Then I put the tests in a script.">
     <meta name="twitter:image" content="https://audiobash.app/og-image.png">
-    <meta name="twitter:image:alt" content="AudioBash end-user testing article">
+    <meta name="twitter:image:alt" content="Article about stress-testing AudioBash on a Mac">
 
     <!-- Favicon -->
     <link rel="icon" type="image/svg+xml" href="../favicon.svg">
@@ -232,8 +232,8 @@
                     <span>/</span>
                     <span>January 2, 2026</span>
                 </div>
-                <h1 class="font-display text-4xl md:text-5xl text-chrome mb-6">How I learned to break my own app</h1>
-                <p class="text-xl text-gray-400 border-l-2 border-accent pl-4">Testing apps like your least technical family member would</p>
+                <h1 class="font-display text-4xl md:text-5xl text-chrome mb-6">How I stress-tested AudioBash on a Mac</h1>
+                <p class="text-xl text-gray-400 border-l-2 border-accent pl-4">I opened AudioBash three times at once, pasted 50,000 characters, shrank its window, and force-quit it. Then I put the tests in a script.</p>
 
                 <div class="flex items-center gap-4 mt-6 pt-6 border-t border-white/10">
                     <div class="flex items-center gap-2">
@@ -242,181 +242,49 @@
                     </div>
                     <div class="flex items-center gap-2 text-sm text-gray-500">
                         <i data-lucide="clock" class="w-4 h-4"></i>
-                        <span>8 min read</span>
+                        <span>2 min read</span>
                     </div>
                 </div>
             </header>
 
             <!-- Article Content -->
             <div class="prose-void">
-
-                <p>So you've built something. It works on your machine. Tests pass. CI is green. Ship it, right?</p>
-
-                <p>Not so fast.</p>
-
-                <p>I just finished stress-testing <a href="https://github.com/jamditis/audiobash">AudioBash</a>, an Electron app for voice-controlled terminal sessions. Everything looked solid until I started pretending to be my least tech-savvy family member.</p>
-
-                <h2>Think like someone who doesn't think like you</h2>
-
-                <p>Developers use software <em>correctly</em>. We click buttons once. We wait for things to load. We read error messages.</p>
-
-                <p>Regular users? They double-click everything, paste 50KB of text into a single field, resize your window to 100x100 pixels, then force-quit when it doesn't respond instantly.</p>
-
-                <p>The goal isn't to blame users. It's to build software that doesn't break when someone uses it wrong.</p>
-
-                <h2>What I tested</h2>
-
-                <p>For AudioBash, I ran through scenarios that seem absurd until you realize someone <em>will</em> do them:</p>
-
-                <h3>The impatient double-click</h3>
-
-<pre><code># User opens app, nothing happens (they think), clicks again... and again
-open "App.app"
-open "App.app"
-open "App.app"</code></pre>
-
-                <p>Does your app handle this? AudioBash uses Electron's <code>app.requestSingleInstanceLock()</code> to ensure only one instance runs. The second/third launches just focus the existing window.</p>
-
-                <h3>The giant paste</h3>
-
-<pre><code># User copies their entire server log and pastes it
-python3 -c "print('X' * 50000)" | pbcopy
-# Then Cmd+V</code></pre>
-
-                <p>50,000 characters. Does your input field survive? Does the UI freeze? Does the app crash? AudioBash handled this fine, but I've seen apps completely lock up.</p>
-
-                <h3>The window torturer</h3>
-
-<pre><code># Resize to something ridiculous
-osascript -e 'tell application "System Events" to tell process "MyApp" to set size of window 1 to {100, 100}'
-# Then blow it up
-osascript -e 'tell application "System Events" to tell process "MyApp" to set size of window 1 to {2500, 1600}'</code></pre>
-
-                <p>Responsive design doesn't mean "pretty at 1920x1080". It means "doesn't explode at any size."</p>
-
-                <h3>The force quit recovery</h3>
-
-                <p>This one caught me. After force-quitting AudioBash (<code>pkill -9</code>), the app wouldn't relaunch. Silent failure. No error. Just... nothing.</p>
-
-                <p>Turns out Electron's singleton lock files were left behind in <code>~/Library/Application Support/audiobash/</code>. The app saw the lock, assumed another instance was running, and exited quietly.</p>
-
-                <p>The fix? Electron actually handles this automatically by detecting stale locks. But knowing <em>why</em> it happens is crucial for debugging.</p>
-
-                <h2>The checklist</h2>
-
-                <p>After this experience, I formalized my approach. Here's the framework:</p>
-
-                <h3>1. Installation and first run</h3>
-                <ul>
-                    <li>Can it run from a DMG without installing?</li>
-                    <li>What happens with Gatekeeper/quarantine?</li>
-                    <li>Does it need special permissions? Does it ask nicely?</li>
-                </ul>
-
-                <h3>2. Concurrency</h3>
-                <ul>
-                    <li>Multi-instance prevention</li>
-                    <li>Tab spam (Cmd+T x 20)</li>
-                    <li>Rapid open/close cycles</li>
-                </ul>
-
-                <h3>3. Input abuse</h3>
-                <ul>
-                    <li>Huge pastes (10KB, 50KB, 200KB)</li>
-                    <li>Special characters (emoji, unicode, RTL text)</li>
-                    <li>Rapid keypress spam</li>
-                </ul>
-
-                <h3>4. Window manipulation</h3>
-                <ul>
-                    <li>Extreme resize (tiny and huge)</li>
-                    <li>Minimize/restore cycles</li>
-                    <li>Multi-monitor edge cases</li>
-                </ul>
-
-                <h3>5. Recovery</h3>
-                <ul>
-                    <li>Force quit and relaunch</li>
-                    <li>Stale lock file recovery</li>
-                    <li>Crash log detection</li>
-                </ul>
-
-                <h3>6. Resource exhaustion</h3>
-                <ul>
-                    <li>Memory usage over time</li>
-                    <li>File descriptor leaks (for apps with sockets/streams)</li>
-                    <li>CPU when idle</li>
-                </ul>
-
-                <h2>Automating it</h2>
-
-                <p>I wrote a test script that runs through the basics automatically:</p>
-
-<pre><code>#!/bin/bash
-# Quick sanity check
-
-APP_PATH="${1:-dist/mac-arm64/MyApp.app}"
-PASSED=0
-FAILED=0
-
-test_result() {
-    if [ $1 -eq 0 ]; then
-        echo "OK $2"
-        ((PASSED++))
-    else
-        echo "FAIL $2"
-        ((FAILED++))
-    fi
-}
-
-# Test 1: Does it launch?
-open "$APP_PATH"
-sleep 4
-pgrep MyApp > /dev/null
-test_result $? "Basic launch"
-
-# Test 2: Single instance?
-open "$APP_PATH"
-open "$APP_PATH"
+                <p>I released the first macOS version of <a href="https://github.com/jamditis/audiobash">AudioBash</a> today, and then I tried to break it. I pretended to be my least tech-savvy family member, someone who double-clicks everything, pastes a whole log file into one field, and force-quits an app that doesn't respond right away.</p>
+                <p>One serious bug was already fixed by this evening. The packaged Mac app couldn't start because a helper file named <code>spawn-helper</code> had lost its permission to run. Version 2.0.2 sets that permission during the build.</p>
+                <h2>Opening the app three times</h2>
+                <p>Some people click an icon again when nothing seems to happen, so I ran this:</p>
+<pre><code>open "AudioBash.app"
+open "AudioBash.app"
+open "AudioBash.app"</code></pre>
+                <p>AudioBash calls Electron's <code>app.requestSingleInstanceLock()</code> when it starts. The second and third launches bring the open window to the front.</p>
+                <h2>Pasting 50,000 characters</h2>
+                <p>I put 50,000 copies of the letter X on the clipboard and pasted them into the terminal. AudioBash handled it. I've seen other apps lock up completely on a paste that size.</p>
+                <h2>Shrinking the window</h2>
+                <p>I used AppleScript to resize the window to 100 by 100 pixels and then to 2500 by 1600:</p>
+<pre><code>osascript -e 'tell application "System Events" to tell process "AudioBash" to set size of window 1 to {100, 100}'
+osascript -e 'tell application "System Events" to tell process "AudioBash" to set size of window 1 to {2500, 1600}'</code></pre>
+                <p>My test script does the same and checks that AudioBash is still running afterward.</p>
+                <h2>Force-quitting</h2>
+                <p>This is the test that caught me. After I stopped AudioBash with <code>pkill -9</code>, it wouldn't open again, and it didn't show an error.</p>
+                <p>Electron keeps lock files whose names start with <code>Singleton</code> in <code>~/Library/Application Support/audiobash/</code>. They were still there after the force quit, so the new copy assumed that another one was running and closed itself.</p>
+                <p>Electron is supposed to notice an old lock and recover. The script also force-quits the app and checks that it opens again. If you ever get stuck there, delete the <code>Singleton</code> files in that folder.</p>
+                <h2>The script</h2>
+                <p>I put the tests in <a href="https://github.com/jamditis/audiobash/blob/master/scripts/user-test.sh">scripts/user-test.sh</a>. This is the paste test:</p>
+<pre><code>python3 -c "print('X' * 50000)" | pbcopy
+osascript -e 'tell application "System Events" to tell process "AudioBash" to keystroke "v" using command down'
 sleep 2
-COUNT=$(pgrep MyApp | wc -l | tr -d ' ')
-[ "$COUNT" -le 5 ]  # Adjust for your process count
-test_result $? "Single instance enforced"
-
-# Test 3: Survives large paste?
-python3 -c "print('X' * 50000)" | pbcopy
-osascript -e 'tell application "System Events" to keystroke "v" using command down'
-sleep 2
-pgrep MyApp > /dev/null
-test_result $? "Survives large paste"
-
-# Cleanup
-pkill MyApp 2>/dev/null
-
-echo ""
-echo "Passed: $PASSED"
-echo "Failed: $FAILED"</code></pre>
-
-                <p>It's not everything, but it catches the obvious stuff.</p>
-
-                <h2>Claude Code skills</h2>
-
-                <p>I made skill files for this. Grab them if you want:</p>
-
-                <p>See the <a href="https://github.com/jamditis/audiobash/blob/master/.claude/skills/user-testing/SKILL.md">AudioBash testing skill</a> for an example.</p>
-
-                <div class="insight-box">
-                    <p class="text-chrome mb-0">We build for makers, but also for beginners who want to become makers. Test for both.</p>
-                </div>
-
-                <h2>Resources</h2>
-
+pgrep AudioBash &gt; /dev/null
+test_result $? "Survives 50KB paste"</code></pre>
+                <p>The script also checks that <code>spawn-helper</code> can run, that the window hides and comes back, and that macOS saved no crash logs in the last five minutes. It catches the obvious problems.</p>
+                <p>My checklist has more items that the script doesn't cover:</p>
                 <ul>
-                    <li><a href="https://github.com/jamditis/audiobash/blob/master/scripts/user-test.sh">Automated test script</a></li>
-                    <li><a href="https://github.com/jamditis/audiobash/blob/master/.claude/skills/user-testing/SKILL.md">Testing skill</a></li>
-                    <li><a href="https://github.com/jamditis/audiobash">AudioBash repo</a></li>
+                    <li>Paste emoji, right-to-left text, and other special characters.</li>
+                    <li>Minimize and restore the window, and move it between monitors.</li>
+                    <li>Watch memory use over time and CPU use when the app is idle.</li>
+                    <li>Look for files that the app opens and never closes.</li>
+                    <li>Run the app from the DMG without installing it, and read each permission request.</li>
                 </ul>
-
+                <p>I also wrote the steps down as a <a href="https://github.com/jamditis/audiobash/blob/master/.claude/skills/user-testing/SKILL.md">Claude Code skill</a>, so Claude can run them after a change. Copy either file if it helps you test your own app.</p>
             </div>
 
             <!-- Article Footer -->
@@ -424,7 +292,7 @@ echo "Failed: $FAILED"</code></pre>
                 <div class="flex items-center justify-between">
                     <a href="../blog.html" class="flex items-center gap-2 text-gray-400 hover:text-accent transition-colors">
                         <i data-lucide="arrow-left" class="w-4 h-4"></i>
-                        <span>Back to Blog</span>
+                        <span>Back to blog</span>
                     </a>
                     <div class="flex items-center gap-4">
                         <a href="https://github.com/jamditis/audiobash" class="text-gray-400 hover:text-chrome transition-colors">

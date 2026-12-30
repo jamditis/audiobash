@@ -1,190 +1,119 @@
-# AudioBash Troubleshooting Guide
+# AudioBash troubleshooting guide
 
-This guide helps you diagnose and resolve common issues with AudioBash. Follow the steps in order for the best results.
-
----
-
-## Quick Diagnostics
-
-Before diving into specific issues, run these quick checks:
-
-### 1. Check Application Status
-- Is AudioBash running? Check your system tray/menu bar
-- Can you see the main window? Try `Alt+H` to show/hide
-- Is the terminal responsive? Try typing a simple command like `echo hello`
-
-### 2. Check System Resources
-- **Memory**: AudioBash needs ~200MB RAM minimum
-- **CPU**: High CPU might indicate a runaway process
-- **Disk**: Ensure you have at least 100MB free space
-
-### 3. View Logs
-AudioBash logs are stored in:
-- **Windows**: `%USERPROFILE%\.audiobash\logs\`
-- **macOS/Linux**: `~/.audiobash/logs/`
-
-Look for recent `audiobash.log` and any `crash-*.json` files.
+Use this guide to fix common problems with AudioBash.
 
 ---
 
-## Common Issues
+## Quick checks
 
-### Terminal Issues
+1. Look for the AudioBash icon in the system tray or menu bar. AudioBash keeps running there after you close the window.
+2. Press `Alt+H` (`Option+H` on a Mac) to show the window.
+3. Type a simple command, such as `echo hello`, to check that the terminal responds.
+4. Check the logs.
 
-#### Terminal is Blank or Unresponsive
+AudioBash saves its logs in the `logs` folder inside its app-data folder:
 
-**Symptoms:**
-- Terminal shows nothing
-- Commands don't execute
-- Cursor doesn't appear
+- **Windows**: `%APPDATA%\AudioBash\logs\`
+- **macOS**: `~/Library/Application Support/AudioBash/logs/`
+- **Linux**: `~/.config/audiobash/logs/`
 
-**Solutions:**
+Open `audiobash.log` and any `crash-*.json` files.
 
-1. **Wait a moment** - The terminal may take a few seconds to initialize
-2. **Resize the window** - This forces a terminal refresh
-3. **Try a new tab** - Click the + button to create a new terminal tab
-4. **Restart AudioBash** - Close and reopen the application
+---
 
-**If still not working:**
+## Common problems
+
+### Terminal
+
+#### The terminal is blank or does not respond
+
+1. Wait a few seconds for the terminal to start.
+2. Resize the window to redraw the terminal.
+3. Click the `+` button to open a new tab.
+4. Close and reopen AudioBash.
+
+If the terminal is still blank, check your shell from another terminal app:
+
 ```bash
-# Check if the shell exists (in another terminal)
 echo $SHELL       # macOS/Linux
-echo $env:SHELL   # Windows PowerShell
 ```
 
-#### Terminal Shows Garbled Characters
+Then select a different shell under Default shell in Settings.
 
-**Symptoms:**
-- Strange symbols instead of text
-- ANSI codes visible like `[32m`
+#### The terminal shows strange characters
 
-**Solutions:**
+You may see symbols instead of text, or codes such as `[32m`.
 
-1. **Check your shell** - Ensure you're using a compatible shell (bash, zsh, PowerShell)
-2. **Reset terminal** - Press `Ctrl+L` or type `clear`/`cls`
-3. **Check font** - AudioBash requires a monospace font with Unicode support
+1. Press `Ctrl+L`, or type `clear` (`cls` on Windows).
+2. Use bash, zsh, or PowerShell.
+3. Open a new tab.
 
-#### Commands Not Executing
+#### Commands do not run
 
-**Symptoms:**
-- You type but nothing happens
-- Enter key doesn't work
-
-**Solutions:**
-
-1. **Check focus** - Click inside the terminal area
-2. **Check for stuck process** - Press `Ctrl+C` to interrupt
-3. **Check shell** - Type `echo $0` to verify shell is running
+1. Click inside the terminal.
+2. Press `Ctrl+C` to stop a program that is still running.
+3. If the text appears but does not run, press Enter. Then check in Settings whether command preview is on.
 
 ---
 
-### Voice Input Issues
+### Voice input
 
-#### Microphone Not Working
+#### The microphone does not work
 
-**Symptoms:**
-- Voice button doesn't respond
-- "Microphone access denied" error
-- No transcription after speaking
-
-**Solutions:**
-
-1. **Check permissions:**
-   - **macOS**: System Preferences → Security & Privacy → Privacy → Microphone
+1. Check the microphone permission:
+   - **macOS**: System Settings → Privacy & Security → Microphone
    - **Windows**: Settings → Privacy → Microphone
-   - Ensure AudioBash is listed and enabled
+2. Turn on AudioBash in the list, then close and reopen it.
+3. Test the microphone in another app.
+4. If the mic button is off and the voice panel shows `[CC /voice]`, Claude Code's `/voice` mode is on in that pane. Turn it off or click another pane.
 
-2. **Check microphone:**
-   - Test in another application
-   - Check system volume mixer
-   - Try a different microphone
+#### Transcription fails
 
-3. **Restart after permission change** - Close and reopen AudioBash
+You may see a "Transcription failed" error or get no text.
 
-#### Transcription Fails
+1. Open Settings and check the API key for the model that you selected.
+2. Check your internet connection. Gemini and ElevenLabs need one.
+3. Speak clearly, closer to the microphone, in a quiet place.
+4. Try a different model.
+5. If you use local Whisper, check that FFmpeg is installed and on your PATH.
 
-**Symptoms:**
-- "Transcription failed" error
-- Empty transcription result
-- Long delay then nothing
+#### "No speech detected" error
 
-**Solutions:**
-
-1. **Check API key:**
-   - Go to Settings → Voice tab
-   - Verify your API key is entered correctly
-   - Test the key in another application or the provider's web console
-
-2. **Check internet connection:**
-   - Transcription requires internet access
-   - Try visiting the provider's website
-
-3. **Check audio quality:**
-   - Speak clearly and at normal volume
-   - Reduce background noise
-   - Move closer to the microphone
-
-4. **Try a different model:**
-   - Some models work better for different accents/languages
-   - Try switching between providers (Gemini, ElevenLabs, local Whisper)
-
-#### "No Speech Detected" Error
-
-**Solutions:**
-- Speak louder or closer to the microphone
-- Record for at least 1-2 seconds
-- Check that your microphone is the default recording device
+- Speak louder or move closer to the microphone.
+- Record for at least one to two seconds.
+- Check that your microphone is the default recording device.
 
 ---
 
-### Performance Issues
+### Performance
 
-#### High Memory Usage
+#### AudioBash uses a lot of memory
 
-**Symptoms:**
-- AudioBash using more than 500MB RAM
-- System becoming slow
-- Warnings about memory
+1. Close tabs that you do not use.
+2. Stop any command that prints a lot of output.
+3. Restart AudioBash.
 
-**Solutions:**
+#### AudioBash uses a lot of CPU
 
-1. **Close unused tabs** - Each terminal uses memory
-2. **Clear scrollback** - Long terminal history uses memory
-3. **Restart AudioBash** - Frees accumulated memory
-4. **Check for runaway processes** - A command might be producing excessive output
+1. Press `Ctrl+C` to stop a command that prints a lot of output.
+2. Close tabs that you do not use.
+3. Turn off scanlines in Settings.
 
-#### High CPU Usage
+#### AudioBash starts slowly
 
-**Symptoms:**
-- Fan running loudly
-- System laggy
-- AudioBash using high CPU percentage
-
-**Solutions:**
-
-1. **Check terminal output** - A command producing rapid output can cause this
-2. **Stop runaway commands** - Press `Ctrl+C` in the affected terminal
-3. **Reduce tabs** - Having many active terminals increases CPU usage
-4. **Disable animations** - Some visual effects can impact performance
-
-#### Slow Startup
-
-**Solutions:**
-
-1. **Check startup items** - Other applications might compete for resources
-2. **Clear old logs** - Delete files in `~/.audiobash/logs/` older than 7 days
-3. **Verify disk space** - Ensure adequate free space
-4. **Check antivirus** - Add AudioBash to exclusions if scanning slows startup
+1. Check that your disk has free space.
+2. Check whether your antivirus program scans AudioBash each time it starts.
 
 ---
 
-### Installation Issues
+### Installation
 
 #### "node-pty failed to compile" (macOS)
 
-**Solutions:**
+You may see this error when you build AudioBash from source.
+
 ```bash
-# Install Xcode command line tools
+# Install the Xcode command line tools
 xcode-select --install
 
 # Clean and reinstall
@@ -192,61 +121,41 @@ rm -rf node_modules package-lock.json
 npm install
 ```
 
-#### App crashes immediately on Apple Silicon (M1/M2/M3/M4)
+#### AudioBash closes as soon as it opens on Apple Silicon (M1/M2/M3/M4)
 
-**Symptoms:**
-- App launches (visible in Activity Monitor) but window never appears
-- Immediate crash with no error dialog
-- launchd logs show `termination reported by launchd (0, 0, 256)` — exit code 1
-- Console.app may show `Code Signature Invalid` or `SIGKILL`
+Versions before v2.4.0 had this problem ([#29](https://github.com/jamditis/audiobash/issues/29)). The build process broke the code signature on `spawn-helper`, a file from node-pty, so macOS stopped the app. The app also had no error handling at startup, so it closed without a message.
 
-**Root cause:**
-Two compounding issues (fixed in v2.4.0, [#29](https://github.com/jamditis/audiobash/issues/29)):
+1. Install the latest version from [Releases](https://github.com/jamditis/audiobash/releases).
 
-1. **Broken code signatures on node-pty binaries.** ARM64 macOS requires all executables to be at least ad-hoc signed. The build process ran `chmod` on node-pty's `spawn-helper` binary, which invalidated its code signature. macOS kernel killed the unsigned binary.
-
-2. **No error handling in startup path.** The main process had no try-catch around its initialization, so any exception became an unhandled promise rejection and a silent `exit(1)`.
-
-**Solutions:**
-
-1. **Update to v2.4.0 or later** — download from [Releases](https://github.com/jamditis/audiobash/releases) or build from source:
-   ```bash
-   git clone https://github.com/jamditis/audiobash.git
-   cd audiobash
-   npm install
-   npm run electron:build:mac:arm64
-   ```
-
-2. **If building from source and it still crashes,** check spawn-helper permissions and signature:
+2. If you built AudioBash from source and it still crashes, check the permission and signature of `spawn-helper`:
    ```bash
    # Find spawn-helper in the built app
    find dist/mac-arm64/AudioBash.app -name "spawn-helper"
 
-   # Verify it has execute permission and valid signature
+   # Check that it has execute permission and a valid signature
    ls -la <path-to-spawn-helper>
    codesign -v <path-to-spawn-helper>
 
-   # If signature is invalid, re-sign it
+   # If the signature is invalid, sign the file again
    codesign --force --sign - <path-to-spawn-helper>
    ```
 
-3. **Check Console.app logs** for the specific error:
+3. Read the system log for the error:
    ```bash
    log show --predicate 'process == "AudioBash"' --last 5m
    ```
 
-#### App won't open (macOS)
+#### AudioBash does not open on macOS
 
-**Solutions:**
-
-1. Confirm that you downloaded v3.4.2 from the [official release](https://github.com/jamditis/audiobash/releases/tag/v3.4.2).
+1. Check that you downloaded v3.4.2 from the [official release](https://github.com/jamditis/audiobash/releases/tag/v3.4.2).
 2. Delete the blocked copy and download the correct DMG again.
-3. Open AudioBash normally from Applications. The release is signed and notarized by Apple.
+3. Open AudioBash from Applications. The release is signed and notarized by Apple.
 4. If Gatekeeper still rejects the app, report the failed download and stop. Do not override the warning.
 
-#### Missing Dependencies (Linux)
+#### Build tools are missing on Linux
 
-**Solutions:**
+You need these packages only to build AudioBash from source.
+
 ```bash
 # Debian/Ubuntu
 sudo apt update
@@ -262,137 +171,62 @@ npm install
 
 ---
 
-## Error Code Reference
+## Error codes
 
-AudioBash uses error codes to help identify issues. Look for these in logs or error messages:
+You may see these codes in the logs or in an error message.
 
-| Code | Category | Issue | Solution |
-|------|----------|-------|----------|
-| E1001 | Network | Connection timeout | Check internet, retry |
-| E1002 | Network | WebSocket failed | Check connection and retry |
-| E1003 | Network | Rate limit exceeded | Wait and retry |
-| E2001 | Audio | Microphone denied | Grant microphone permission |
-| E2002 | Audio | Recording failed | Check microphone connection |
-| E2003 | Audio | Buffer overflow | Recording too long |
-| E3001 | Terminal | PTY spawn failed | Restart application |
-| E3002 | Terminal | Process crashed | New terminal will open |
-| E4001 | Transcription | No API key | Add key in Settings |
-| E4002 | Transcription | Transcription failed | Check API key and internet |
-| E4003 | Transcription | Invalid API key | Verify API key is correct |
-| E4004 | Transcription | Audio too short | Speak longer |
-| E4005 | Transcription | No speech detected | Speak more clearly |
-| E5001 | Storage | Settings corrupted | Settings will be reset |
-| E8001 | System | Out of memory | Close other applications |
-| E8002 | System | Native module failed | Reinstall application |
-
----
-
-## Collecting Debug Information
-
-If you need to report an issue, collect this information:
-
-### 1. System Information
-```bash
-# macOS/Linux
-uname -a
-node --version
-npm --version
-
-# Windows PowerShell
-$PSVersionTable
-node --version
-npm --version
-```
-
-### 2. Log Files
-Find logs in:
-- `~/.audiobash/logs/audiobash.log`
-- `~/.audiobash/logs/crash-*.json` (if any)
-
-### 3. Steps to Reproduce
-1. What were you trying to do?
-2. What did you expect to happen?
-3. What actually happened?
-4. Can you reproduce it consistently?
-
-### 4. Screenshots
-If there's a visual issue, take a screenshot showing:
-- The error message
-- The application state
-- Any relevant settings
+| Code | Category | Problem | What to do |
+|------|----------|---------|------------|
+| E1001 | Network | Connection timed out | Check your internet connection and try again |
+| E1002 | Network | WebSocket connection failed | Check your internet connection and try again |
+| E1003 | Network | Too many requests | Wait, then try again |
+| E2001 | Audio | Microphone access denied | Grant microphone permission |
+| E2002 | Audio | Recording failed | Check that the microphone is connected |
+| E2003 | Audio | Recording too long | Make a shorter recording |
+| E3001 | Terminal | Shell did not start | Restart AudioBash |
+| E3002 | Terminal | Shell stopped | Wait for a new terminal to open |
+| E4001 | Transcription | No API key | Add a key in Settings |
+| E4002 | Transcription | Transcription failed | Check your API key and internet connection |
+| E4003 | Transcription | Invalid API key | Check the key in Settings |
+| E4004 | Transcription | Recording too short | Speak for longer |
+| E4005 | Transcription | No speech detected | Speak louder or move closer to the microphone |
+| E5001 | Storage | Settings file damaged | AudioBash resets your settings |
+| E8001 | System | Out of memory | Close other apps |
+| E8002 | System | A part of the app did not load | Reinstall AudioBash |
 
 ---
 
-## Repair Workflows
+## Reset AudioBash
 
-### Complete Reset
+### Clear the logs
 
-If AudioBash is completely broken, try a full reset:
+Close AudioBash and delete the `logs` folder. The [quick checks](#quick-checks) list its location on each system.
 
-```bash
-# 1. Close AudioBash completely
+### Clear all settings
 
-# 2. Clear settings and logs
-rm -rf ~/.audiobash
+This deletes your settings, API keys, saved layouts, and downloaded models.
 
-# 3. Reinstall dependencies (from AudioBash directory)
-rm -rf node_modules package-lock.json
-npm install
-
-# 4. Start fresh
-npm run electron:dev
-```
-
-### Partial Reset (Keep Settings)
-
-```bash
-# Clear only logs
-rm -rf ~/.audiobash/logs/*
-
-# Clear only cache
-rm -rf ~/.audiobash/cache/*
-```
-
-### Terminal-Only Reset
-
-If only the terminal is broken:
-
-1. Close all terminal tabs
-2. Go to Settings → Advanced → Reset Terminal
-3. Or restart AudioBash
+1. Close AudioBash from the system tray or menu bar.
+2. Delete the app-data folder:
+   - **Windows**: `%APPDATA%\AudioBash\`
+   - **macOS**: `~/Library/Application Support/AudioBash/`
+   - **Linux**: `~/.config/audiobash/`
+3. Open AudioBash and add your API key again.
 
 ---
 
-## Getting Help
+## Report a problem
 
-If this guide doesn't resolve your issue:
+Search the [existing issues](https://github.com/jamditis/audiobash/issues) first. If you do not find your problem, open a new issue with:
 
-1. **Search existing issues**: https://github.com/jamditis/audiobash/issues
-2. **Create a new issue** with:
-   - Error codes (if any)
-   - Log excerpts
-   - System information
-   - Steps to reproduce
+- Your AudioBash version and operating system
+- Any error code or message
+- The steps that cause the problem, and what you expected to happen
+- The part of `audiobash.log` from the time of the problem
+- A screenshot, if the problem is visible
 
-3. **Email support**: Include the same information as above
-
----
-
-## Preventive Measures
-
-### Regular Maintenance
-
-1. **Clear old logs monthly** - Prevents disk space issues
-2. **Update regularly** - Get bug fixes and improvements
-3. **Backup settings** - Copy `~/.audiobash/app-store.json` periodically
-
-### Best Practices
-
-1. **Don't run dangerous commands** - AudioBash executes real shell commands
-2. **Monitor long-running processes** - They consume resources
-3. **Use appropriate models** - Faster models for quick commands, accurate models for complex instructions
-4. **Keep tabs manageable** - Close tabs you're not using
+Logs and screenshots can contain private information. Remove it before you post.
 
 ---
 
-*Last updated: February 2026*
+*Last updated: December 2026*

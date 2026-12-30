@@ -3,25 +3,25 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Anthropic added /voice to Claude Code. Here's why that's fine. // AUDIOBASH BLOG</title>
-    <meta name="description" content="When the company behind the tool you're building for ships a feature that overlaps with yours, you have two choices. We chose to integrate.">
+    <title>How AudioBash works alongside Claude Code's /voice mode // AUDIOBASH BLOG</title>
+    <meta name="description" content="Anthropic started adding voice mode to Claude Code in March 2026. AudioBash v3.0 now detects it and turns off its own mic in that pane.">
 
     <!-- Open Graph -->
-    <meta property="og:title" content="Anthropic added /voice to Claude Code. Here's why that's fine. - AudioBash Blog">
-    <meta property="og:description" content="When the company behind the tool you're building for ships a feature that overlaps with yours, you have two choices. We chose to integrate.">
+    <meta property="og:title" content="How AudioBash works alongside Claude Code's /voice mode">
+    <meta property="og:description" content="Anthropic started adding voice mode to Claude Code in March 2026. AudioBash v3.0 now detects it and turns off its own mic in that pane.">
     <meta property="og:type" content="article">
     <meta property="og:url" content="https://audiobash.app/blog/anthropic-added-voice.html">
     <meta property="og:image" content="https://audiobash.app/og-image.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="AudioBash voice integration article">
+    <meta property="og:image:alt" content="Article about AudioBash and Claude Code's /voice mode">
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Anthropic added /voice to Claude Code. Here's why that's fine.">
-    <meta name="twitter:description" content="When the company behind the tool you're building for ships an overlapping feature, you can compete or integrate.">
+    <meta name="twitter:title" content="How AudioBash works alongside Claude Code's /voice mode">
+    <meta name="twitter:description" content="Anthropic started adding voice mode to Claude Code in March 2026. AudioBash v3.0 now detects it and turns off its own mic in that pane.">
     <meta name="twitter:image" content="https://audiobash.app/og-image.png">
-    <meta name="twitter:image:alt" content="AudioBash voice integration article">
+    <meta name="twitter:image:alt" content="Article about AudioBash and Claude Code's /voice mode">
 
     <!-- Favicon -->
     <link rel="icon" type="image/svg+xml" href="../favicon.svg">
@@ -232,8 +232,8 @@
                     <span>/</span>
                     <span>March 10, 2026</span>
                 </div>
-                <h1 class="font-display text-4xl md:text-5xl text-chrome mb-6">Anthropic added /voice to Claude Code. Here's why that's fine.</h1>
-                <p class="text-xl text-gray-400 border-l-2 border-accent pl-4">When the company behind the tool you're building for ships a feature that overlaps with yours, you have two choices. We chose to integrate.</p>
+                <h1 class="font-display text-4xl md:text-5xl text-chrome mb-6">How AudioBash works alongside Claude Code's /voice mode</h1>
+                <p class="text-xl text-gray-400 border-l-2 border-accent pl-4">Anthropic started adding voice mode to Claude Code in March 2026. AudioBash v3.0 now detects it and turns off its own mic in that pane.</p>
 
                 <div class="flex items-center gap-4 mt-6 pt-6 border-t border-white/10">
                     <div class="flex items-center gap-2">
@@ -242,101 +242,32 @@
                     </div>
                     <div class="flex items-center gap-2 text-sm text-gray-500">
                         <i data-lucide="clock" class="w-4 h-4"></i>
-                        <span>8 min read</span>
+                        <span>2 min read</span>
                     </div>
                 </div>
             </header>
 
             <!-- Article Content -->
             <div class="prose-void">
-
-                <p>On March 3, Anthropic started rolling out voice mode for Claude Code. You type <code>/voice</code>, hold the spacebar, and talk. Your words become prompts. No third-party app needed.</p>
-
-                <p>I've been building <a href="https://github.com/jamditis/audiobash">AudioBash</a> &mdash; a voice-controlled terminal &mdash; since December 2025. Three months of my nights and weekends. When I saw the announcement, my first thought was: well, that's that.</p>
-
-                <p>My second thought was: actually, no. These solve different problems.</p>
-
-                <h2>What /voice does</h2>
-
-                <p>Anthropic's implementation is clean. Hold spacebar, talk, release. Your speech gets transcribed and submitted as a prompt to Claude. Transcription tokens don't count against your rate limit. It's included with Pro, Max, Team, and Enterprise subscriptions at no extra cost. You can mix voice and typing in the same session &mdash; paste a file path, then speak your instructions about it.</p>
-
-                <p>For Claude Code users who want to talk instead of type, it works. I've used it. It's good.</p>
-
-                <p>So why does AudioBash still exist?</p>
-
-                <h2>Different tools for different problems</h2>
-
-                <p>Claude Code's <code>/voice</code> solves one problem: voice input for Claude Code. That's it. It transcribes your speech and sends it as a prompt to Claude.</p>
-
-                <p>AudioBash solves a different problem: voice input for your terminal. Any terminal. Any LLM. Any command.</p>
-
-                <p>Here's what I mean:</p>
-
-                <h3>Multiple terminals</h3>
-
-                <p>My daily workflow involves at least two terminal sessions. Claude Code in one, a dev server or test runner in another. Sometimes three or four. AudioBash has a pane system &mdash; tmux-style splits where each pane is its own shell with its own context. I can talk to Claude Code in the left pane and run tests in the right pane with the same voice shortcut. <code>/voice</code> only works inside Claude Code's own session.</p>
-
-                <h3>Not just Claude</h3>
-
-                <p>I use Gemini CLI too. And sometimes plain PowerShell for quick file operations. AudioBash works with all of them. Press Alt+S, talk, and your words go to whatever terminal has focus. It doesn't care what's running in it.</p>
-
-                <p><code>/voice</code> is tied to Claude Code. If you switch to another tool, you lose voice input.</p>
-
-                <h3>Agent mode</h3>
-
-                <p>This is the feature that matters most to me. When I'm at a raw shell prompt (not inside Claude Code), I don't always know the right command. I know what I want to do in English. AudioBash's agent mode takes my speech, considers what directory I'm in and what I've been doing, and figures out the right shell command. "Find all the test files that import vitest" becomes <code>grep -rl "import.*vitest" tests/</code>.</p>
-
-                <p><code>/voice</code> doesn't do this because it doesn't need to &mdash; Claude Code already understands natural language. But outside of Claude Code, at a raw prompt, you need something that translates.</p>
-
-                <h3>Provider choice</h3>
-
-                <p>AudioBash supports multiple transcription providers: Gemini, ElevenLabs, and local Whisper for offline use. You can pick the one that works best for you. Anthropic hasn't said what powers <code>/voice</code> transcription, and you can't change it.</p>
-
-                <p>Local Whisper matters if you're working on a plane, on slow hotel wifi, or if you just don't want your voice data going to a server.</p>
-
-                <h3>Offline</h3>
-
-                <p>If your internet drops, <code>/voice</code> stops working. AudioBash with local Whisper keeps going. I've used this on flights. It's not fast (local transcription on a laptop CPU takes a few seconds), but it works.</p>
-
-                <h2>What we built instead of competing</h2>
-
-                <p>When I saw the <code>/voice</code> announcement, the question wasn't "how do I beat this." It was "how do I make sure they work well together."</p>
-
-                <p>AudioBash v3.0 &mdash; which shipped the same week &mdash; includes voice mode detection. When Claude Code's <code>/voice</code> is active in a terminal pane, AudioBash detects it by watching the terminal output for activation patterns. When it sees <code>/voice</code> is running:</p>
-
+                <p>On March 3, Anthropic started rolling out voice mode for Claude Code. You type <code>/voice</code>, hold the spacebar, and talk. When you let go, your words go to Claude as a prompt.</p>
+                <p>I've been building <a href="https://github.com/jamditis/audiobash">AudioBash</a>, a voice-controlled terminal, on nights and weekends since December. When I saw the announcement, my first thought was: Well, that's that.</p>
+                <p>Then I used <code>/voice</code>, and it's good. As of today, March 10, it costs nothing extra with a Pro, Max, Team, or Enterprise subscription, and the transcription doesn't count against your rate limit. It works only in English and has reached about 5% of Claude Code users.</p>
+                <h2>Why I still use AudioBash</h2>
+                <p><code>/voice</code> works inside a Claude Code session. I usually have at least two terminals open, with Claude Code in one and a dev server or test runner in the other. I also use Gemini CLI, and PowerShell for quick file operations. In AudioBash, I press Alt+S and talk, and my words go to whichever terminal has focus.</p>
+                <p>Agent mode is the feature that matters most to me. At a shell prompt, I often know what I want but don't know the command. If I say "Find all the test files that import vitest," agent mode writes <code>grep -rl "import.*vitest" tests/</code>.</p>
+                <p>AudioBash also works offline with local Whisper. I've used it on flights. Transcription on a laptop CPU takes a few seconds, but it works.</p>
+                <h2>What I changed in v3.0</h2>
+                <p>I wanted to run both without two programs using the microphone at once. AudioBash v3.0, which I released today, reads the output of each terminal and looks for messages such as "voice mode activated" and "exiting voice mode." While <code>/voice</code> is on in the pane you're using:</p>
                 <ul>
-                    <li>The mic button shows a <code>[CC /voice]</code> badge so you know what's happening</li>
-                    <li>AudioBash disables its own recording on that pane to prevent interference</li>
-                    <li>If you're in a multi-pane layout, voice input automatically routes to a different pane</li>
-                    <li>If you're actively recording when <code>/voice</code> activates, AudioBash cancels the recording cleanly instead of sending a partial transcription</li>
+                    <li>The voice panel shows a <code>[CC /voice]</code> badge.</li>
+                    <li>The AudioBash mic button is turned off for that pane. You can click another pane and use AudioBash there.</li>
+                    <li>If AudioBash has text ready to send, the text goes to a pane that isn't using <code>/voice</code>. If every pane is using it, AudioBash doesn't send the text.</li>
                 </ul>
-
-                <p>Two voice systems fighting over the same microphone would be a mess. Instead, AudioBash yields when <code>/voice</code> is present and stays available for everything else.</p>
-
-                <div class="insight-box">
-                    <p class="text-chrome mb-0">When a platform vendor ships a feature that overlaps with your tool, the worst response is to pretend it doesn't exist. The best response is to integrate with it and focus on what you do that they don't.</p>
-                </div>
-
-                <h2>Why I'm not worried</h2>
-
-                <p>The way people write software is changing. Vibe coding &mdash; describing what you want in natural language and letting AI figure out the implementation &mdash; is how a growing number of people work. And "vibe coders" don't just use Claude Code. They use Gemini CLI, Copilot, Cursor, Codex, and a dozen other tools. They switch between them based on the task.</p>
-
-                <p>Voice input for one specific tool is useful. Voice input for your entire terminal environment is a different thing.</p>
-
-                <p>There are also practical differences. <code>/voice</code> is rolling out to about 5% of Claude Code users as of this writing and is English-only. AudioBash is available now, runs locally, and supports whatever your transcription provider supports.</p>
-
-                <p>And there's a category difference that matters: <code>/voice</code> is a feature inside someone else's product. AudioBash is a standalone app you control. You pick the transcription provider. You configure the shortcuts. You own the workflow. If Anthropic changes how <code>/voice</code> works or limits it or removes it, that's their call. AudioBash is open source and runs on your machine.</p>
-
-                <h2>What's next</h2>
-
-                <p>The v3.0 release also shipped the pane system I've been wanting to build since December &mdash; binary tree splits, named sessions, keyboard navigation. It's the feature that makes AudioBash feel like a real terminal instead of a toy. Combined with voice mode detection, it means you can have Claude Code with <code>/voice</code> in one pane and use AudioBash voice in your other panes, all without conflicts.</p>
-
-                <p>I'm going to keep building this. Not because I think I can out-ship Anthropic &mdash; I obviously can't &mdash; but because AudioBash solves my specific problem in a way that <code>/voice</code> alone doesn't. I need multiple terminals. I need agent mode at the raw prompt. I need offline transcription on flights. I need to talk to Gemini CLI and PowerShell, not just Claude.</p>
-
-                <p>If you use Claude Code and <code>/voice</code> is enough for you, that's great. Use it. But if you want voice across your whole terminal setup, with panes and provider choice and offline support, <a href="https://github.com/jamditis/audiobash">AudioBash</a> is still here.</p>
-
-                <p>And it gets along with <code>/voice</code> just fine.</p>
-
+                <p>The first build got one case wrong. If <code>/voice</code> started while AudioBash was recording, AudioBash stopped the recording and sent the partial text to the terminal. I released v3.0.1 about an hour later, and it cancels the recording instead.</p>
+                <p>Detection depends on the words that Claude Code prints. If Anthropic changes those messages, I'll have to update AudioBash to match.</p>
+                <h2>New panes</h2>
+                <p>Version 3.0 also has the pane system I've wanted to build since December. You can split any pane, move between panes with the keyboard, and save a layout by name. I can keep Claude Code with <code>/voice</code> in one pane and use AudioBash in the others.</p>
+                <p>If you only want to talk to Claude Code, <code>/voice</code> may be all you need. If you want voice in your other terminals too, the code is at <a href="https://github.com/jamditis/audiobash">github.com/jamditis/audiobash</a>.</p>
             </div>
 
             <!-- Article Footer -->
