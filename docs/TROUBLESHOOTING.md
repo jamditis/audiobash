@@ -239,7 +239,7 @@ Two compounding issues (fixed in v2.4.0, [#29](https://github.com/jamditis/audio
 
 **Solutions:**
 
-1. Confirm that you downloaded v3.4.0 from the [official release](https://github.com/jamditis/audiobash/releases/tag/v3.4.0).
+1. Confirm that you downloaded v3.4.2 from the [official release](https://github.com/jamditis/audiobash/releases/tag/v3.4.2).
 2. Delete the blocked copy and download the correct DMG again.
 3. Open AudioBash normally from Applications. The release is signed and notarized by Apple.
 4. If Gatekeeper still rejects the app, report the failed download and stop. Do not override the warning.

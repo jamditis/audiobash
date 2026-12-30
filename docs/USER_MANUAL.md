@@ -97,8 +97,8 @@ AudioBash is a voice-controlled terminal application designed to work with Claud
 1. **Download the DMG**
    - Visit [audiobash.app](https://audiobash.app) or the [GitHub releases page](https://github.com/jamditis/audiobash/releases)
    - Download the appropriate version:
-     - **Apple Silicon (M1/M2/M3/M4)**: `AudioBash-3.4.0-arm64.dmg`
-     - **Intel Macs**: `AudioBash-3.4.0-x64.dmg`
+     - **Apple Silicon (M1/M2/M3/M4)**: `AudioBash-3.4.2-arm64.dmg`
+     - **Intel Macs**: `AudioBash-3.4.2-x64.dmg`
 
 2. **Install the app**
    - Double-click the downloaded `.dmg` file
@@ -107,7 +107,7 @@ AudioBash is a voice-controlled terminal application designed to work with Claud
 
 3. **Open AudioBash**
 
-   Open AudioBash from Applications. The v3.4.0 Mac builds are signed and notarized by Apple and pass Gatekeeper checks.
+   Open AudioBash from Applications. The v3.4.2 Mac builds are signed and notarized by Apple and pass Gatekeeper checks.
 
 4. **Grant permissions**
 
@@ -332,7 +332,7 @@ Enable spoken responses for terminal output:
 ### macOS issues
 
 #### "AudioBash is damaged and can't be opened"
-Delete that copy and download the correct v3.4.0 DMG again from the [official release](https://github.com/jamditis/audiobash/releases/tag/v3.4.0). Do not override this warning. A signed and notarized release must pass Gatekeeper checks.
+Delete that copy and download the correct v3.4.2 DMG again from the [official release](https://github.com/jamditis/audiobash/releases/tag/v3.4.2). Do not override this warning. A signed and notarized release must pass Gatekeeper checks.
 
 #### App crashes on launch (Apple Silicon)
 This was fixed in v2.4.0. If you're running an older version, update to the latest release. The crash was caused by invalid code signatures on native binaries inside the app bundle.

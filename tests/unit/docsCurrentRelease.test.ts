@@ -38,17 +38,17 @@ describe('v3.4.2 public release copy', () => {
     expect(text).toContain('Security updates');
   });
 
-  it('uses current stability copy beside the macOS version badge', () => {
+  it('uses current release copy beside the macOS version badge', () => {
     const document = readDocument('macos.html');
     const badge = Array.from(document.querySelectorAll('span')).find(
       (element) =>
-        element.textContent?.trim() === 'v3.4.0' &&
-        element.parentElement?.textContent?.includes('supported Electron and process stability'),
+        element.textContent?.trim() === 'v3.4.2' &&
+        element.parentElement?.textContent?.includes('choose your default shell'),
     );
     const text = badge?.parentElement?.textContent ?? '';
 
-    expect(badge?.textContent?.trim()).toBe('v3.4.0');
-    expect(text).toContain('supported Electron and process stability');
+    expect(badge?.textContent?.trim()).toBe('v3.4.2');
+    expect(text).toContain('choose your default shell');
     expect(text).not.toContain('pane colors');
   });
 
@@ -57,8 +57,7 @@ describe('v3.4.2 public release copy', () => {
     const latest = document.querySelector('article.release-card.latest');
 
     expect(latest?.textContent).toContain('December 29, 2026');
-    expect(latest?.textContent).toContain('Mac: 3.4.0 stays the current download');
-    expect(latest?.querySelector('[data-download^="mac"]')).toBeNull();
+    expect(latest?.querySelectorAll('[data-download^="mac"]')).toHaveLength(2);
   });
 
   it.each(['index.html', 'macos.html', 'manual.html'])(
@@ -100,11 +99,11 @@ describe('v3.4.2 public release copy', () => {
     const manual = readDocument('manual.html').querySelector('#macos')?.textContent ?? '';
     const markdownManual = readFileSync(join(rootDirectory, 'docs', 'USER_MANUAL.md'), 'utf8');
 
-    expect(manual).toContain('AudioBash-3.4.0-arm64.dmg');
-    expect(manual).toContain('AudioBash-3.4.0-x64.dmg');
+    expect(manual).toContain('AudioBash-3.4.2-arm64.dmg');
+    expect(manual).toContain('AudioBash-3.4.2-x64.dmg');
     expect(manual).toContain('350MB available disk space');
-    expect(markdownManual).toContain('AudioBash-3.4.0-arm64.dmg');
-    expect(markdownManual).toContain('AudioBash-3.4.0-x64.dmg');
+    expect(markdownManual).toContain('AudioBash-3.4.2-arm64.dmg');
+    expect(markdownManual).toContain('AudioBash-3.4.2-x64.dmg');
     expect(markdownManual.match(/350MB available disk space/g)).toHaveLength(1);
   });
 

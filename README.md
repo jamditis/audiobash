@@ -53,7 +53,7 @@ Download the latest `.exe` installer from [Releases](https://github.com/jamditis
 
 ### macOS
 
-Download `AudioBash-3.4.0-arm64.dmg` for Apple Silicon or `AudioBash-3.4.0-x64.dmg` for Intel from [v3.4.0](https://github.com/jamditis/audiobash/releases/tag/v3.4.0). Drag AudioBash to Applications and open it normally. Both builds are signed and notarized by Apple.
+Download `AudioBash-3.4.2-arm64.dmg` for Apple Silicon or `AudioBash-3.4.2-x64.dmg` for Intel from [v3.4.2](https://github.com/jamditis/audiobash/releases/tag/v3.4.2). Drag AudioBash to Applications and open it normally. Both builds are signed and notarized by Apple.
 
 ### Linux
 
@@ -144,9 +144,9 @@ Open Settings (gear icon in title bar) to configure:
 
 ## macOS code signing
 
-The v3.4.0 arm64 and x64 packages are signed with a Developer ID Application certificate, notarized by Apple, and stapled. The release checks also verify nested signatures and require Gatekeeper acceptance before publication.
+The v3.4.2 arm64 and x64 packages are signed with a Developer ID Application certificate, notarized by Apple, and stapled. The release checks also verify nested signatures and require Gatekeeper acceptance before publication.
 
-If macOS rejects a v3.4.0 download, delete that copy and download the correct DMG again from the [official release](https://github.com/jamditis/audiobash/releases/tag/v3.4.0). Do not override the warning.
+If macOS rejects a v3.4.2 download, delete that copy and download the correct DMG again from the [official release](https://github.com/jamditis/audiobash/releases/tag/v3.4.2). Do not override the warning.
 
 ## Support the project
 
@@ -159,7 +159,7 @@ AudioBash is free and open source. If it's useful to you, consider helping cover
 
 ### Apple Silicon (M1/M2/M3/M4) crash on launch
 
-**Status:** Root cause fixed in v2.4.0. The v3.4.0 Mac builds are signed and notarized; see [macOS code signing](#macos-code-signing) above.
+**Status:** Root cause fixed in v2.4.0. The v3.4.2 Mac builds are signed and notarized; see [macOS code signing](#macos-code-signing) above.
 
 Earlier versions crashed on Apple Silicon because the build process invalidated ARM64 code signatures on node-pty helper binaries. v2.4.0 fixed that root cause. v3.4.0 repairs and verifies the native helpers during packaging before the final Developer ID signature.
 
