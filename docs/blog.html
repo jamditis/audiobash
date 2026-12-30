@@ -4,11 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>BLOG // AUDIOBASH</title>
-    <meta name="description" content="Development notes, testing strategies, and behind-the-scenes from the AudioBash project.">
+    <meta name="description" content="Joe Amditis writes about how he builds and tests AudioBash.">
 
     <!-- Open Graph -->
-    <meta property="og:title" content="AudioBash Blog">
-    <meta property="og:description" content="Development notes, testing strategies, and behind-the-scenes from the AudioBash project.">
+    <meta property="og:title" content="AudioBash blog">
+    <meta property="og:description" content="Joe Amditis writes about how he builds and tests AudioBash.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://audiobash.app/blog.html">
     <meta property="og:image" content="https://audiobash.app/og-image.png">
@@ -18,8 +18,8 @@
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="AudioBash Blog">
-    <meta name="twitter:description" content="Development notes, testing strategies, and behind-the-scenes from the AudioBash project.">
+    <meta name="twitter:title" content="AudioBash blog">
+    <meta name="twitter:description" content="Joe Amditis writes about how he builds and tests AudioBash.">
     <meta name="twitter:image" content="https://audiobash.app/og-image.png">
     <meta name="twitter:image:alt" content="AudioBash development blog">
 
@@ -164,15 +164,15 @@
                     <div class="flex items-start justify-between gap-4">
                         <div class="flex-1">
                             <div class="flex items-center gap-3 text-xs text-gray-500 mb-3">
-                                <span class="px-2 py-1 bg-ice/10 border border-ice/30 text-ice">POSITIONING</span>
+                                <span class="px-2 py-1 bg-ice/10 border border-ice/30 text-ice">CLAUDE CODE</span>
                                 <span>March 10, 2026</span>
                                 <span class="flex items-center gap-1">
                                     <i data-lucide="clock" class="w-3 h-3"></i>
-                                    8 min
+                                    2 min
                                 </span>
                             </div>
-                            <h2 class="post-title font-display text-xl text-chrome mb-2 transition-colors">Anthropic added /voice to Claude Code. Here's why that's fine.</h2>
-                            <p class="text-gray-400 text-sm">When the company behind the tool you're building for ships a feature that overlaps with yours, you have two choices. We chose to integrate.</p>
+                            <h2 class="post-title font-display text-xl text-chrome mb-2 transition-colors">How AudioBash works alongside Claude Code's /voice mode</h2>
+                            <p class="text-gray-400 text-sm">Anthropic started adding voice mode to Claude Code in March 2026. AudioBash v3.0 now detects it and turns off its own mic in that pane.</p>
                         </div>
                         <div class="text-gray-500 group-hover:text-accent transition-colors">
                             <i data-lucide="arrow-right" class="w-5 h-5"></i>
@@ -180,7 +180,7 @@
                     </div>
                 </a>
 
-                <!-- Post 3: First real user -->
+                <!-- Post 3: First outside bug report -->
                 <a href="blog/first-real-user.html" class="post-card block bg-panel border border-white/10 p-6 group">
                     <div class="flex items-start justify-between gap-4">
                         <div class="flex-1">
@@ -189,11 +189,11 @@
                                 <span>February 14, 2026</span>
                                 <span class="flex items-center gap-1">
                                     <i data-lucide="clock" class="w-3 h-3"></i>
-                                    6 min
+                                    2 min
                                 </span>
                             </div>
-                            <h2 class="post-title font-display text-xl text-chrome mb-2 transition-colors">Someone filed a bug and it made my week</h2>
-                            <p class="text-gray-400 text-sm">The first outside user, a crash on Apple Silicon, and what it taught me about building in the open.</p>
+                            <h2 class="post-title font-display text-xl text-chrome mb-2 transition-colors">The first outside bug report was a crash on an M1 Mac</h2>
+                            <p class="text-gray-400 text-sm">A stranger reported that AudioBash crashed on an M1 Mac. My own build step had broken a code signature, and v2.4.0 fixed it.</p>
                         </div>
                         <div class="text-gray-500 group-hover:text-accent transition-colors">
                             <i data-lucide="arrow-right" class="w-5 h-5"></i>
@@ -210,11 +210,11 @@
                                 <span>January 2, 2026</span>
                                 <span class="flex items-center gap-1">
                                     <i data-lucide="clock" class="w-3 h-3"></i>
-                                    8 min
+                                    2 min
                                 </span>
                             </div>
-                            <h2 class="post-title font-display text-xl text-chrome mb-2 transition-colors">How I learned to break my own app</h2>
-                            <p class="text-gray-400 text-sm">Stress-testing apps the way non-technical users do: double-clicks, giant pastes, window resizing to 100x100 pixels.</p>
+                            <h2 class="post-title font-display text-xl text-chrome mb-2 transition-colors">How I stress-tested AudioBash on a Mac</h2>
+                            <p class="text-gray-400 text-sm">I opened AudioBash three times at once, pasted 50,000 characters, shrank its window, and force-quit it. Then I put the tests in a script.</p>
                         </div>
                         <div class="text-gray-500 group-hover:text-accent transition-colors">
                             <i data-lucide="arrow-right" class="w-5 h-5"></i>
@@ -231,11 +231,11 @@
                                 <span>December 15, 2025</span>
                                 <span class="flex items-center gap-1">
                                     <i data-lucide="clock" class="w-3 h-3"></i>
-                                    7 min
+                                    3 min
                                 </span>
                             </div>
-                            <h2 class="post-title font-display text-xl text-chrome mb-2 transition-colors">Why I built a voice-controlled terminal</h2>
-                            <p class="text-gray-400 text-sm">I don't memorize bash commands. I talk to LLMs in plain English. So I built a terminal that lets me do that with my voice.</p>
+                            <h2 class="post-title font-display text-xl text-chrome mb-2 transition-colors">I built a voice terminal because typing prompts was slow</h2>
+                            <p class="text-gray-400 text-sm">I spent most of my day typing long requests to Claude Code. Here's how I built AudioBash and what I changed in its first five days.</p>
                         </div>
                         <div class="text-gray-500 group-hover:text-accent transition-colors">
                             <i data-lucide="arrow-right" class="w-5 h-5"></i>
@@ -247,8 +247,8 @@
 
             <!-- Subscribe CTA -->
             <div class="mt-16 bg-panel border border-white/10 p-8 text-center">
-                <h3 class="font-display text-xl text-chrome mb-2">Stay Updated</h3>
-                <p class="text-gray-400 text-sm mb-6">Star the repo to follow development progress.</p>
+                <h3 class="font-display text-xl text-chrome mb-2">Follow the project</h3>
+                <p class="text-gray-400 text-sm mb-6">The code is on GitHub. Star the repository to find it again.</p>
                 <a href="https://github.com/jamditis/audiobash" class="inline-flex items-center gap-2 px-6 py-3 bg-accent text-black font-display font-bold tracking-wider hover:bg-accent/80 transition-all clip-notch">
                     <i data-lucide="star" class="w-4 h-4"></i>
                     STAR ON GITHUB

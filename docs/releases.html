@@ -3,12 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Release Notes // AUDIOBASH</title>
-    <meta name="description" content="AudioBash release history and changelog. Download links for Windows, macOS, and Linux.">
+    <title>Release notes // AUDIOBASH</title>
+    <meta name="description" content="Changes in each AudioBash version, with downloads for Windows, macOS, and Linux.">
 
     <!-- Open Graph -->
-    <meta property="og:title" content="AudioBash Release Notes">
-    <meta property="og:description" content="Release history and changelog for AudioBash - Voice-controlled terminal for developers.">
+    <meta property="og:title" content="AudioBash release notes">
+    <meta property="og:description" content="Changes in each AudioBash version, with downloads for Windows, macOS, and Linux.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://audiobash.app/releases.html">
     <meta property="og:image" content="https://audiobash.app/og-image.png">
@@ -19,7 +19,7 @@
     <!-- Twitter card -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="AudioBash release notes">
-    <meta name="twitter:description" content="Release history and downloads for AudioBash.">
+    <meta name="twitter:description" content="Changes in each AudioBash version, with downloads for Windows, macOS, and Linux.">
     <meta name="twitter:image" content="https://audiobash.app/og-image.png">
     <meta name="twitter:image:alt" content="AudioBash voice-controlled terminal release notes">
 
@@ -164,7 +164,7 @@
         <!-- HEADER -->
         <div class="mb-12">
             <h1 class="font-display text-4xl md:text-5xl text-chrome mb-4">RELEASE_NOTES</h1>
-            <p class="text-gray-400 text-lg">Version history and changelog for AudioBash.</p>
+            <p class="text-gray-400 text-lg">Changes in each AudioBash version. For older installers, see the <a href="https://github.com/jamditis/audiobash/releases" class="text-accent hover:underline">GitHub releases page</a>.</p>
         </div>
 
         <!-- RELEASES -->
@@ -178,9 +178,9 @@
                     <span class="text-gray-500 text-sm">December 29, 2026</span>
                 </div>
 
-                <h2 class="font-display text-2xl text-chrome mb-4">The shell you choose now starts</h2>
+                <h2 class="font-display text-2xl text-chrome mb-4">Fixes the default shell setting and updates Electron</h2>
 
-                <p class="text-gray-400 mb-6">The default shell in Settings now controls the shell that new terminals start. If the shell is not installed, AudioBash says so and uses the default. This version also moves to Electron 43.10.1 with current security fixes.</p>
+                <p class="text-gray-400 mb-6">The Default shell setting now controls which shell new terminals start. If that shell is not installed, AudioBash tells you and starts the default one.</p>
 
                 <!-- Downloads -->
                 <div class="bg-void border border-white/10 p-4 mb-6">
@@ -213,15 +213,15 @@
                     <div>
                         <h4 class="font-display text-signal text-sm mb-2">Fixes</h4>
                         <ul class="text-gray-400 text-sm space-y-1">
-                            <li>- <strong>Default shell</strong> - New terminals start the shell that you select in Settings</li>
-                            <li>- <strong>Voice shortcut</strong> - The shortcut reads the current recording state before it acts</li>
+                            <li>• New terminals start the shell that you select in Settings.</li>
+                            <li>• The voice shortcut no longer acts on an old recording state after a quick start or stop.</li>
                         </ul>
                     </div>
                     <div>
                         <h4 class="font-display text-accent text-sm mb-2">Security</h4>
                         <ul class="text-gray-400 text-sm space-y-1">
-                            <li>- <strong>Electron 43.10.1</strong> - Includes Node 24.24.0 and current security fixes</li>
-                            <li>- <strong>Preview mode</strong> - Control characters in a transcript cannot run a command before you press Enter</li>
+                            <li>• Electron 43.10.1 replaces 43.4.1 and includes Node 24.24.0 and current security fixes.</li>
+                            <li>• When command preview is on, control characters in a transcript cannot run a command before you press Enter.</li>
                         </ul>
                     </div>
                 </div>
@@ -234,9 +234,9 @@
                     <span class="text-gray-500 text-sm">August 31, 2026</span>
                 </div>
 
-                <h2 class="font-display text-2xl text-chrome mb-4">Supported Electron line and process stability</h2>
+                <h2 class="font-display text-2xl text-chrome mb-4">Makes downloads smaller and updates Electron</h2>
 
-                <p class="text-gray-400 mb-6">AudioBash now runs on Electron 43.4.1, a supported line that keeps macOS 12 compatibility. macOS native PTY files are repaired and verified during packaging before signing, and both Mac builds are signed and notarized. Windows owns each shell process tree with a Job Object, so terminal descendants exit with their tab or the app. Compared with v3.3.1, the Windows installer is 51.5% smaller, AppImage is 50.3% smaller, and the Debian package is 49.6% smaller.</p>
+                <p class="text-gray-400 mb-6">AudioBash now runs on Electron 43.4.1, which still supports macOS 12. Both Mac builds are signed and notarized by Apple.</p>
 
                 <!-- Downloads -->
                 <div class="bg-void border border-white/10 p-4 mb-6">
@@ -269,17 +269,17 @@
                     <div>
                         <h4 class="font-display text-signal text-sm mb-2">Fixes</h4>
                         <ul class="text-gray-400 text-sm space-y-1">
-                            <li>- <strong>Process cleanup</strong> - Terminal descendants stop with their owning tab or application on macOS and Windows</li>
-                            <li>- <strong>Native PTY repair</strong> - macOS package builds repair and verify executable native helpers before signing</li>
-                            <li>- <strong>Preview refresh</strong> - Atomic file replacements stay visible across HTML, Markdown, and image previews</li>
+                            <li>• On macOS and Windows, programs that you start in a terminal stop when you close the tab or quit the app.</li>
+                            <li>• The Mac files that start a terminal are repaired during packaging before signing, so terminals open after a new installation.</li>
+                            <li>• The preview pane keeps updating HTML, Markdown, and image files when an editor replaces the file on save.</li>
                         </ul>
                     </div>
                     <div>
                         <h4 class="font-display text-accent text-sm mb-2">Security and size</h4>
                         <ul class="text-gray-400 text-sm space-y-1">
-                            <li>- <strong>Supported runtime</strong> - Electron 43.4.1 replaces the unsupported Electron 39 line</li>
-                            <li>- <strong>Production audit</strong> - The production dependency audit reports zero findings</li>
-                            <li>- <strong>Smaller packages</strong> - Windows is 51.5% smaller, AppImage is 50.3% smaller, and Debian is 49.6% smaller than v3.3.1</li>
+                            <li>• Electron 43.4.1 replaces Electron 39, which no longer gets updates.</li>
+                            <li>• npm audit found no known vulnerabilities in the packages that the app includes.</li>
+                            <li>• Compared with v3.3.1, the Windows installer is 51.5% smaller, the AppImage is 50.3% smaller, and the Debian package is 49.6% smaller.</li>
                         </ul>
                     </div>
                 </div>
@@ -292,12 +292,12 @@
                     <span class="text-gray-500 text-sm">June 21, 2026</span>
                 </div>
 
-                <h2 class="font-display text-2xl text-chrome mb-4">Custom dictionary now works on local transcription</h2>
+                <h2 class="font-display text-2xl text-chrome mb-4">Applies the custom dictionary to local transcription</h2>
 
-                <p class="text-gray-400 mb-6">The custom dictionary was silently ignored by the local Whisper and Parakeet paths — configured corrections only applied to the cloud providers. Now spoken-to-written entries apply to local model output too, matching the cloud behavior.</p>
+                <p class="text-gray-400 mb-6">Your custom dictionary now corrects text from local Whisper and Parakeet. In earlier versions, the corrections applied only to cloud providers.</p>
 
                 <!-- Downloads -->
-                <div class="bg-void border border-white/10 p-4 mb-6">
+                <div class="bg-void border border-white/10 p-4">
                     <h4 class="font-display text-chrome text-sm mb-3">Downloads</h4>
                     <div class="grid sm:grid-cols-3 gap-3">
                         <a href="https://github.com/jamditis/audiobash/releases/download/v3.3.1/AudioBash.Setup.3.3.1.exe" class="flex items-center gap-2 px-3 py-2 bg-ice/10 border border-ice/30 text-ice text-sm hover:bg-ice/20 transition-colors">
@@ -314,22 +314,6 @@
                         </a>
                     </div>
                 </div>
-
-                <div class="grid md:grid-cols-2 gap-6">
-                    <div>
-                        <h4 class="font-display text-signal text-sm mb-2">Fixes</h4>
-                        <ul class="text-gray-400 text-sm space-y-1">
-                            <li>- <strong>Local custom dictionary</strong> - Configured spoken-to-written corrections now apply to local Whisper and Parakeet output, not just cloud providers</li>
-                            <li>- <strong>Consistent behavior</strong> - Local models now match the Gemini, OpenAI, and Anthropic vocabulary-correction behavior</li>
-                        </ul>
-                    </div>
-                    <div>
-                        <h4 class="font-display text-accent text-sm mb-2">Quality</h4>
-                        <ul class="text-gray-400 text-sm space-y-1">
-                            <li>- <strong>Regression tests</strong> - New tests assert a configured dictionary entry is applied on both local transcription paths</li>
-                        </ul>
-                    </div>
-                </div>
             </article>
 
             <!-- v3.3.0 -->
@@ -339,9 +323,9 @@
                     <span class="text-gray-500 text-sm">June 8, 2026</span>
                 </div>
 
-                <h2 class="font-display text-2xl text-chrome mb-4">Linux builds, hardened transcription, and Wayland shortcuts</h2>
+                <h2 class="font-display text-2xl text-chrome mb-4">Adds Linux downloads and Wayland shortcuts</h2>
 
-                <p class="text-gray-400 mb-6">AudioBash now ships AppImage and .deb downloads for Linux. Batch cloud transcription requests now run in the main process instead of the renderer. Global shortcuts register under Wayland, not just X11.</p>
+                <p class="text-gray-400 mb-6">AudioBash now has AppImage and .deb downloads for x64 Linux.</p>
 
                 <!-- Downloads -->
                 <div class="bg-void border border-white/10 p-4 mb-6">
@@ -372,16 +356,15 @@
 
                 <div class="grid md:grid-cols-2 gap-6">
                     <div>
-                        <h4 class="font-display text-signal text-sm mb-2">Platforms</h4>
+                        <h4 class="font-display text-signal text-sm mb-2">Security</h4>
                         <ul class="text-gray-400 text-sm space-y-1">
-                            <li>- <strong>Linux builds</strong> - AppImage and .deb downloads for x64 Linux desktops</li>
-                            <li>- <strong>Hardened transcription</strong> - Batch cloud transcription requests now run in the main process instead of the renderer</li>
+                            <li>• To limit where the app uses your API keys, batch cloud transcription requests now run in the main process of the app.</li>
                         </ul>
                     </div>
                     <div>
                         <h4 class="font-display text-accent text-sm mb-2">Shortcuts</h4>
                         <ul class="text-gray-400 text-sm space-y-1">
-                            <li>- <strong>Wayland shortcuts</strong> - Global hotkeys register under Wayland, not just X11, so the Alt bindings work on modern Linux desktops</li>
+                            <li>• On Linux, global shortcuts such as Alt+S register under both X11 and Wayland.</li>
                         </ul>
                     </div>
                 </div>
@@ -394,9 +377,9 @@
                     <span class="text-gray-500 text-sm">March 11, 2026</span>
                 </div>
 
-                <h2 class="font-display text-2xl text-chrome mb-4">Customizable pane colors with activity fade</h2>
+                <h2 class="font-display text-2xl text-chrome mb-4">Adds pane colors that fade when a terminal is idle</h2>
 
-                <p class="text-gray-400 mb-6">Each pane gets a user-chosen color from an 8-color palette. Colors fade through brightness steps as terminals go idle, and turn red on error exits. Exit now closes panes automatically, and focus tracking works for all grid positions.</p>
+                <p class="text-gray-400 mb-6">You can give each pane one of eight colors. The color fades while the terminal has no output and turns red if the shell exits with an error.</p>
 
                 <!-- Downloads -->
                 <div class="bg-void border border-white/10 p-4 mb-6">
@@ -421,19 +404,17 @@
                     <div>
                         <h4 class="font-display text-signal text-sm mb-2">Pane colors</h4>
                         <ul class="text-gray-400 text-sm space-y-1">
-                            <li>- <strong>8-color preset palette</strong> - Emerald, Cobalt, Crimson, Violet, Cyan, Amber, Rose, Acid</li>
-                            <li>- <strong>Activity fade</strong> - Full color (0-15s), fading (15-30s), dim (30-60s), gray (60s+)</li>
-                            <li>- <strong>Toolbar color picker</strong> - Click the swatch to open a popover with all 8 colors</li>
-                            <li>- <strong>Persistent colors</strong> - Pane colors saved to localStorage, survive restarts</li>
-                            <li>- <strong>Error override</strong> - Non-zero exit always shows red, regardless of pane color</li>
+                            <li>• The colors are Emerald, Cobalt, Crimson, Violet, Cyan, Amber, Rose, and Acid.</li>
+                            <li>• To choose a color, click the swatch in the pane toolbar.</li>
+                            <li>• The color starts to fade after 15 seconds without output, dims after 30 seconds, and turns gray after 60 seconds.</li>
+                            <li>• AudioBash remembers your colors after a restart.</li>
                         </ul>
                     </div>
                     <div>
                         <h4 class="font-display text-accent text-sm mb-2">Pane behavior</h4>
                         <ul class="text-gray-400 text-sm space-y-1">
-                            <li>- <strong>Exit closes pane</strong> - Shell exit (e.g., typing "exit") automatically closes the pane</li>
-                            <li>- <strong>Focus tracking fix</strong> - Bottom panes in grid layout now track focus correctly</li>
-                            <li>- <strong>6 activity states</strong> - Active, fading, dim, inactive, done, error</li>
+                            <li>• A pane closes when its shell exits, for example after you type "exit".</li>
+                            <li>• Clicking a bottom pane in a grid layout now selects that pane.</li>
                         </ul>
                     </div>
                 </div>
@@ -446,25 +427,24 @@
                     <span class="text-gray-500 text-sm">March 11, 2026</span>
                 </div>
 
-                <h2 class="font-display text-2xl text-chrome mb-4">Developer ID code signing for macOS</h2>
+                <h2 class="font-display text-2xl text-chrome mb-4">Signs the Mac app with a Developer ID certificate</h2>
 
-                <p class="text-gray-400 mb-6">macOS builds are now signed with a Developer ID Application certificate, the same type Apple requires for distribution outside the Mac App Store. Right-click → Open now works reliably on first launch. Roadmap redesigned with milestone-based planning.</p>
+                <p class="text-gray-400 mb-6">The Mac app now has the type of certificate that Apple requires for apps distributed outside the Mac App Store. This version is not notarized, so macOS still shows a warning the first time you open it.</p>
 
                 <div class="grid md:grid-cols-2 gap-6">
                     <div>
                         <h4 class="font-display text-signal text-sm mb-2">Code signing</h4>
                         <ul class="text-gray-400 text-sm space-y-1">
-                            <li>• <strong>Developer ID Application cert</strong> - Signed by Joe Amditis (5624SD289G), verified by Apple's full certificate chain</li>
-                            <li>• <strong>Hardened runtime</strong> - Required for future notarization, now enabled on all macOS builds</li>
-                            <li>• <strong>Gatekeeper compatible</strong> - Right-click → Open works reliably on first launch</li>
+                            <li>• The certificate is a Developer ID Application certificate for Joe Amditis (5624SD289G).</li>
+                            <li>• Right-click → Open now opens the app on first launch without a crash on Apple Silicon.</li>
+                            <li>• The app uses Apple's hardened runtime, which notarization requires.</li>
                         </ul>
                     </div>
                     <div>
-                        <h4 class="font-display text-accent text-sm mb-2">Other changes</h4>
+                        <h4 class="font-display text-accent text-sm mb-2">Website</h4>
                         <ul class="text-gray-400 text-sm space-y-1">
-                            <li>• <strong>Roadmap redesign</strong> - Milestone-based layout with v3.1, v3.5, v4.0, and exploratory tiers</li>
-                            <li>• <strong>Blog posts</strong> - Origin story, first user testing, Anthropic /voice mode</li>
-                            <li>• <strong>Doc cleanup</strong> - Removed stale provider references, updated latest.html</li>
+                            <li>• The release notes page has a new roadmap.</li>
+                            <li>• The blog has new posts about why Joe built AudioBash, the first bug report from a user, and Claude Code's /voice mode.</li>
                         </ul>
                     </div>
                 </div>
@@ -477,9 +457,9 @@
                     <span class="text-gray-500 text-sm">March 11, 2026</span>
                 </div>
 
-                <h2 class="font-display text-2xl text-chrome mb-4">Pane stability, toolbar redesign, remote control removal</h2>
+                <h2 class="font-display text-2xl text-chrome mb-4">Fixes empty panes and removes phone remote control</h2>
 
-                <p class="text-gray-400 mb-6">Fixes pane/terminal synchronization bugs when switching presets, replaces bracket-text toolbar with SVG icons, removes the mobile remote control feature, and adds a terminal ready-signal handshake to eliminate output race conditions.</p>
+                <p class="text-gray-400 mb-6">Panes no longer appear empty or lose their tab names when you switch layouts. This version also removes the mobile remote control.</p>
 
                 <!-- Downloads -->
                 <div class="bg-void border border-white/10 p-4 mb-6">
@@ -504,18 +484,16 @@
                     <div>
                         <h4 class="font-display text-signal text-sm mb-2">Pane system fixes</h4>
                         <ul class="text-gray-400 text-sm space-y-1">
-                            <li>• <strong>Terminal pool</strong> - Preset switching reuses existing terminals instead of creating/destroying, preserving custom tab names and content</li>
-                            <li>• <strong>Ready-signal handshake</strong> - PTY output is buffered until xterm mounts, then flushed; eliminates empty panes on preset cycling</li>
-                            <li>• <strong>React key tracking</strong> - Terminal components use stable keys for correct reconciliation during tree restructuring</li>
-                            <li>• <strong>Focused pane highlight</strong> - Acid-colored ring on the active pane</li>
+                            <li>• Your open terminals, tab names, and scrollback stay in place when you switch to a preset layout.</li>
+                            <li>• Terminal output that arrives before a pane is ready now appears when the pane opens.</li>
+                            <li>• A colored ring shows which pane is active.</li>
                         </ul>
                     </div>
                     <div>
                         <h4 class="font-display text-accent text-sm mb-2">Other changes</h4>
                         <ul class="text-gray-400 text-sm space-y-1">
-                            <li>• <strong>Toolbar redesign</strong> - Replaced bracket-text buttons with clean SVG icons matching the void/brutalist aesthetic</li>
-                            <li>• <strong>Remote control removed</strong> - Removed the mobile remote control feature (WebSocket server, PWA client, all related UI, tests, and docs)</li>
-                            <li>• <strong>Duplicate key fix</strong> - Tab counter uses useRef instead of useState to prevent stale closures in async loops</li>
+                            <li>• The pane toolbar uses icons instead of text buttons such as [=] and [||].</li>
+                            <li>• The phone app and the remote control settings are gone.</li>
                         </ul>
                     </div>
                 </div>
@@ -528,9 +506,9 @@
                     <span class="text-gray-500 text-sm">March 10, 2026</span>
                 </div>
 
-                <h2 class="font-display text-2xl text-chrome mb-4">Voice panel improvements + raw mode default</h2>
+                <h2 class="font-display text-2xl text-chrome mb-4">Shows when Claude Code /voice is on</h2>
 
-                <p class="text-gray-400 mb-6">Patch release improving the Claude Code /voice mode UI in the voice panel and fixing the smart handoff behavior.</p>
+                <p class="text-gray-400 mb-6">You can now see in the voice panel when Claude Code is using your microphone.</p>
 
                 <!-- Downloads -->
                 <div class="bg-void border border-white/10 p-4 mb-6">
@@ -555,16 +533,16 @@
                     <div>
                         <h4 class="font-display text-signal text-sm mb-2">Voice panel</h4>
                         <ul class="text-gray-400 text-sm space-y-1">
-                            <li>• <strong>[CC /voice] badge</strong> - Shows in panel header when CC voice is active</li>
-                            <li>• <strong>Mic button disabled</strong> - Amber styling when CC /voice is active</li>
-                            <li>• <strong>Status text</strong> - "CC /voice active" shown below mic button</li>
-                            <li>• <strong>Raw mode default</strong> - Transcription now defaults to raw (verbatim) mode</li>
+                            <li>• The panel header shows a [CC /voice] badge while /voice mode is on.</li>
+                            <li>• The mic button turns amber and is disabled while /voice mode is on.</li>
+                            <li>• The text "CC /voice active" appears below the mic button.</li>
+                            <li>• Raw mode is now the default. It types your exact words.</li>
                         </ul>
                     </div>
                     <div>
                         <h4 class="font-display text-accent text-sm mb-2">Bug fix</h4>
                         <ul class="text-gray-400 text-sm space-y-1">
-                            <li>• <strong>Smart handoff fix</strong> - Now cancels recording instead of stopping when CC /voice activates, preventing partial transcriptions from being sent to the terminal</li>
+                            <li>• If /voice mode starts during a recording, AudioBash cancels the recording and does not send partial text to the terminal.</li>
                         </ul>
                     </div>
                 </div>
@@ -577,9 +555,9 @@
                     <span class="text-gray-500 text-sm">March 10, 2026</span>
                 </div>
 
-                <h2 class="font-display text-2xl text-chrome mb-4">Tmux-style panes + Claude Code /voice integration</h2>
+                <h2 class="font-display text-2xl text-chrome mb-4">Adds a new pane system and Claude Code /voice detection</h2>
 
-                <p class="text-gray-400 mb-6">Major release with a rebuilt pane management system using binary tree architecture, Claude Code /voice mode detection with smart handoff, and a batch of bug fixes for notifications, window management, and terminal stability.</p>
+                <p class="text-gray-400 mb-6">You can split panes in any arrangement, resize them, and save layouts by name. AudioBash also detects Claude Code's /voice mode and sends its own voice input to a different pane.</p>
 
                 <!-- Downloads -->
                 <div class="bg-void border border-white/10 p-4 mb-6">
@@ -604,34 +582,32 @@
                     <div>
                         <h4 class="font-display text-accent text-sm mb-2">Bug fixes</h4>
                         <ul class="text-gray-400 text-sm space-y-1">
-                            <li>• <strong>Notification chimes</strong> - AudioContext pre-warm, oscillator fallback</li>
-                            <li>• <strong>Window drag regions</strong> - Fixed frameless title bar dragging</li>
-                            <li>• <strong>Window persistence</strong> - Position/size saved across sessions</li>
-                            <li>• <strong>Font zoom</strong> - Ctrl+Plus/Minus/0 to adjust</li>
-                            <li>• <strong>Terminal resize</strong> - Improved reflow stability</li>
+                            <li>• Notification sounds play reliably.</li>
+                            <li>• You can drag the window by its title bar.</li>
+                            <li>• The window opens at its last size and position.</li>
+                            <li>• Ctrl+Plus, Ctrl+Minus, and Ctrl+0 change the font size.</li>
+                            <li>• Terminal text wraps correctly after a resize.</li>
                         </ul>
                     </div>
                     <div>
-                        <h4 class="font-display text-ice text-sm mb-2">Tmux-style pane system</h4>
+                        <h4 class="font-display text-ice text-sm mb-2">Panes</h4>
                         <ul class="text-gray-400 text-sm space-y-1">
-                            <li>• <strong>Binary tree architecture</strong> - Rebuilt pane management</li>
-                            <li>• <strong>Split panes</strong> - Alt+- horizontal, Alt+\ vertical</li>
-                            <li>• <strong>Drag dividers</strong> - Resize panes, double-click to equalize</li>
-                            <li>• <strong>5 preset layouts</strong> - Single, side-by-side, stacked, 2x2, main+sidebar</li>
-                            <li>• <strong>Keyboard nav</strong> - Alt+Arrow to move, Alt+1-4 direct focus</li>
-                            <li>• <strong>Resize from keyboard</strong> - Alt+Shift+Arrow</li>
-                            <li>• <strong>Zoom pane</strong> - Alt+Z to zoom/unzoom focused pane</li>
-                            <li>• <strong>Named sessions</strong> - Save/load pane layouts</li>
-                            <li>• <strong>Max 4 panes</strong> - Up to 4 concurrent terminals</li>
+                            <li>• Alt+- splits a pane horizontally, and Alt+\ splits it vertically.</li>
+                            <li>• Drag a divider to resize panes, or double-click it to make them equal.</li>
+                            <li>• The five preset layouts are single, side by side, stacked, 2x2, and main with a sidebar.</li>
+                            <li>• Alt+Left and Alt+Right move between panes. Alt+1 to Alt+4 select a pane.</li>
+                            <li>• Alt+Shift+Arrow resizes a pane.</li>
+                            <li>• Alt+Z zooms the focused pane.</li>
+                            <li>• You can save and load pane layouts by name.</li>
+                            <li>• You can have up to four panes.</li>
                         </ul>
                     </div>
                     <div>
-                        <h4 class="font-display text-signal text-sm mb-2">Claude Code /voice integration</h4>
+                        <h4 class="font-display text-signal text-sm mb-2">Claude Code /voice</h4>
                         <ul class="text-gray-400 text-sm space-y-1">
-                            <li>• <strong>/voice detection</strong> - Detects Claude Code /voice mode in terminal output</li>
-                            <li>• <strong>[CC /voice] indicator</strong> - Shows when /voice mode is active</li>
-                            <li>• <strong>Smart handoff</strong> - Voice routing between AudioBash and Claude Code</li>
-                            <li>• <strong>Multi-terminal routing</strong> - Voice directed to correct terminal</li>
+                            <li>• AudioBash reads the terminal output to detect when /voice mode is on.</li>
+                            <li>• A [CC /voice] label shows when /voice mode is on.</li>
+                            <li>• If the active terminal is using /voice, AudioBash sends your speech to another terminal.</li>
                         </ul>
                     </div>
                 </div>
@@ -644,9 +620,9 @@
                     <span class="text-gray-500 text-sm">February 14, 2026</span>
                 </div>
 
-                <h2 class="font-display text-2xl text-chrome mb-4">Remote simplification + code signing infrastructure</h2>
+                <h2 class="font-display text-2xl text-chrome mb-4">Simplifies phone remote control and prepares for Mac code signing</h2>
 
-                <p class="text-gray-400 mb-6">Stripped ~31K lines of tunnel services, React PWA, and voice bridge from the remote control system. Added macOS code signing infrastructure (entitlements, notarization hook, hardened runtime) in preparation for signed builds. Set up GitHub Sponsors.</p>
+                <p class="text-gray-400 mb-6">The phone now connects directly to your computer over the local network.</p>
 
                 <!-- Downloads -->
                 <div class="bg-void border border-white/10 p-4 mb-6">
@@ -671,17 +647,15 @@
                     <div>
                         <h4 class="font-display text-ice text-sm mb-2">Changed</h4>
                         <ul class="text-gray-400 text-sm space-y-1">
-                            <li>• <strong>Remote simplification</strong> - Removed tunnel services, React PWA, and voice bridge (~31K lines)</li>
-                            <li>• <strong>Code signing infrastructure</strong> - Entitlements, notarization hook, hardened runtime config</li>
-                            <li>• <strong>GitHub Sponsors</strong> - Sponsor button and funding links added</li>
+                            <li>• The tunnel services, the React phone app, and the voice bridge are gone. They were about 31,000 lines of code.</li>
+                            <li>• The GitHub repository has a Sponsor button.</li>
                         </ul>
                     </div>
                     <div>
                         <h4 class="font-display text-accent text-sm mb-2">Added</h4>
                         <ul class="text-gray-400 text-sm space-y-1">
-                            <li>• <strong>Entitlements plists</strong> - JIT, unsigned memory, library loading, microphone, networking</li>
-                            <li>• <strong>Notarization script</strong> - afterSign hook for Apple notarization service</li>
-                            <li>• <strong>afterPack improvements</strong> - Detects real vs ad-hoc signing identity</li>
+                            <li>• The Mac build has the permission files that code signing requires. They cover the microphone and network access.</li>
+                            <li>• The build can send the Mac app to Apple for notarization. Signed builds started in v3.1.0.</li>
                         </ul>
                     </div>
                 </div>
@@ -694,24 +668,24 @@
                     <span class="text-gray-500 text-sm">February 13, 2026</span>
                 </div>
 
-                <h2 class="font-display text-2xl text-chrome mb-4">Electron 39 + Apple Silicon crash fix</h2>
+                <h2 class="font-display text-2xl text-chrome mb-4">Fixes a crash on Apple Silicon Macs</h2>
 
-                <p class="text-gray-400 mb-6">Upgraded Electron from 35 to 39 (fixes macOS Tahoe GPU lag). Fixed the silent crash on Apple Silicon Macs caused by invalid code signatures on node-pty binaries. Added crash-proof startup with global error handlers. Confirmed working on M1 hardware.</p>
+                <p class="text-gray-400 mb-6">AudioBash closed as soon as it opened on Apple Silicon Macs. The build process had broken the code signature on a helper file from node-pty, the library that starts terminals. The fix was tested on an M1 Mac.</p>
 
                 <div class="grid md:grid-cols-2 gap-6">
                     <div>
                         <h4 class="font-display text-ice text-sm mb-2">Changed</h4>
                         <ul class="text-gray-400 text-sm space-y-1">
-                            <li>• <strong>Electron 35 → 39</strong> - Fixes macOS Tahoe GPU lag (_cornerMask override)</li>
-                            <li>• <strong>electron-builder 25 → 26</strong> - Latest build tooling</li>
+                            <li>• Electron 39 replaces Electron 35 and fixes a GPU slowdown on macOS Tahoe.</li>
+                            <li>• electron-builder 26 replaces version 25.</li>
                         </ul>
                     </div>
                     <div>
                         <h4 class="font-display text-accent text-sm mb-2">Fixed</h4>
                         <ul class="text-gray-400 text-sm space-y-1">
-                            <li>• <strong>Apple Silicon crash (#29)</strong> - Re-sign node-pty binaries after chmod to preserve ARM64 code signatures</li>
-                            <li>• <strong>Silent startup exits</strong> - Global error handlers + try-catch in app.whenReady()</li>
-                            <li>• <strong>Tray icon crash</strong> - Skip tray creation if icon fails to load</li>
+                            <li>• The build signs the node-pty files again after it changes their permissions (issue #29).</li>
+                            <li>• If startup fails, AudioBash logs the error and still tries to open its window.</li>
+                            <li>• A missing tray icon no longer stops the app.</li>
                         </ul>
                     </div>
                 </div>
@@ -724,9 +698,9 @@
                     <span class="text-gray-500 text-sm">January 16, 2026</span>
                 </div>
 
-                <h2 class="font-display text-2xl text-chrome mb-4">Mobile auxiliary keys & test coverage</h2>
+                <h2 class="font-display text-2xl text-chrome mb-4">Adds terminal keys to the phone remote</h2>
 
-                <p class="text-gray-400 mb-6">Added terminal auxiliary key row for mobile remote app with Tab, Esc, Ctrl+C, and more. Samsung S24 Ultra viewport optimizations. Expanded test suite to 1000+ passing tests.</p>
+                <p class="text-gray-400 mb-6">The phone remote now has a row of terminal keys and a layout for the Samsung S24 Ultra.</p>
 
                 <!-- Downloads -->
                 <div class="bg-void border border-white/10 p-4 mb-6">
@@ -751,18 +725,17 @@
                     <div>
                         <h4 class="font-display text-ice text-sm mb-2">Added</h4>
                         <ul class="text-gray-400 text-sm space-y-1">
-                            <li>• <strong>Mobile auxiliary key row</strong> - Tab, Esc, Ctrl, Alt, ^C, ^D, ^Z, pipe, tilde, backtick, arrow keys</li>
-                            <li>• <strong>S24 Ultra viewport optimizations</strong> - Tailored layout for 412dp width portrait mode</li>
-                            <li>• <strong>Modifier key state machine</strong> - Toggle Ctrl/Alt with auto-reset after use</li>
-                            <li>• <strong>Haptic feedback</strong> - Vibration on aux key press (where supported)</li>
+                            <li>• The key row has Tab, Esc, Ctrl, Alt, ^C, ^D, ^Z, pipe, tilde, backtick, and arrow keys.</li>
+                            <li>• Ctrl and Alt stay on until you press the next key.</li>
+                            <li>• The phone vibrates when you press one of these keys, if it supports vibration.</li>
+                            <li>• The layout fits a 412dp portrait screen, such as the S24 Ultra.</li>
                         </ul>
                     </div>
                     <div>
                         <h4 class="font-display text-accent text-sm mb-2">Fixed</h4>
                         <ul class="text-gray-400 text-sm space-y-1">
-                            <li>• <strong>Service worker cache</strong> - Proper cache invalidation for PWA updates</li>
-                            <li>• <strong>localStorage wrapper</strong> - Handle tracking prevention in Edge/Safari</li>
-                            <li>• <strong>Test suite fixes</strong> - All tests now passing (1019 tests)</li>
+                            <li>• The phone app loads the new version after an update.</li>
+                            <li>• The phone app works when Edge or Safari blocks local storage.</li>
                         </ul>
                     </div>
                 </div>
@@ -775,23 +748,23 @@
                     <span class="text-gray-500 text-sm">January 15, 2026</span>
                 </div>
 
-                <h2 class="font-display text-2xl text-chrome mb-4">Remote connection & Whisper fixes</h2>
+                <h2 class="font-display text-2xl text-chrome mb-4">Fixes remote connections and local Whisper</h2>
 
-                <p class="text-gray-400 mb-6">Fixed WebSocket proxy compatibility for Cloudflare tunnels, password handling improvements, and Whisper.cpp path resolution for local transcription.</p>
+                <p class="text-gray-400 mb-6">The phone remote now connects through Cloudflare tunnels, and local Whisper finds its program file.</p>
 
                 <div class="grid md:grid-cols-2 gap-6">
                     <div>
                         <h4 class="font-display text-accent text-sm mb-2">Fixed</h4>
                         <ul class="text-gray-400 text-sm space-y-1">
-                            <li>• <strong>Remote connection fixes</strong> - WebSocket proxy compatibility for Cloudflare tunnels</li>
-                            <li>• <strong>Password/pairing code fixes</strong> - Removed auto-capitalize from remote app</li>
-                            <li>• <strong>Whisper.cpp path fix</strong> - Fixed binary path resolution for local transcription</li>
+                            <li>• Remote connections work through Cloudflare tunnels.</li>
+                            <li>• The phone keyboard no longer capitalizes passwords and pairing codes.</li>
+                            <li>• Local transcription finds the Whisper.cpp program.</li>
                         </ul>
                     </div>
                     <div>
                         <h4 class="font-display text-amber-400 text-sm mb-2">Changed</h4>
                         <ul class="text-gray-400 text-sm space-y-1">
-                            <li>• <strong>Simpler passwords allowed</strong> - Password complexity changed from error to warning</li>
+                            <li>• A simple password now shows a warning instead of an error.</li>
                         </ul>
                     </div>
                 </div>
@@ -804,22 +777,22 @@
                     <span class="text-gray-500 text-sm">January 12, 2026</span>
                 </div>
 
-                <h2 class="font-display text-2xl text-chrome mb-4">ElevenLabs real-time fix</h2>
+                <h2 class="font-display text-2xl text-chrome mb-4">Fixes ElevenLabs real-time transcription</h2>
 
-                <p class="text-gray-400 mb-6">Fixed ElevenLabs real-time transcription, added mobile image upload feature, and new /latest page for quick changelog access.</p>
+                <p class="text-gray-400 mb-6">ElevenLabs real-time transcription works again, and you can upload images from your phone.</p>
 
                 <div class="grid md:grid-cols-2 gap-6">
                     <div>
                         <h4 class="font-display text-accent text-sm mb-2">Fixed</h4>
                         <ul class="text-gray-400 text-sm space-y-1">
-                            <li>• <strong>ElevenLabs real-time transcription</strong> - WebSocket streaming now works correctly</li>
+                            <li>• ElevenLabs real-time transcription connects and shows text as you speak.</li>
                         </ul>
                     </div>
                     <div>
                         <h4 class="font-display text-ice text-sm mb-2">Added</h4>
                         <ul class="text-gray-400 text-sm space-y-1">
-                            <li>• Mobile image upload feature for remote client</li>
-                            <li>• New /latest page for quick changelog access</li>
+                            <li>• You can upload an image from the phone remote.</li>
+                            <li>• The website has a What's new page.</li>
                         </ul>
                     </div>
                 </div>
@@ -832,26 +805,25 @@
                     <span class="text-gray-500 text-sm">January 12, 2026</span>
                 </div>
 
-                <h2 class="font-display text-2xl text-chrome mb-4">API connectivity fix</h2>
+                <h2 class="font-display text-2xl text-chrome mb-4">Fixes cloud transcription with ElevenLabs, OpenAI, and Anthropic</h2>
 
-                <p class="text-gray-400 mb-6">Critical fix for Content Security Policy that was blocking connections to ElevenLabs, OpenAI, and Anthropic transcription APIs.</p>
+                <p class="text-gray-400 mb-6">The app's Content Security Policy blocked requests to these three providers, so transcription failed.</p>
 
                 <div class="grid md:grid-cols-2 gap-6">
                     <div>
                         <h4 class="font-display text-accent text-sm mb-2">Fixed</h4>
                         <ul class="text-gray-400 text-sm space-y-1">
-                            <li>• <strong>CSP blocking API connections</strong> - Voice transcription now works with all providers</li>
-                            <li>• ElevenLabs Scribe v2 WebSocket connections</li>
-                            <li>• OpenAI Whisper API connections</li>
-                            <li>• Anthropic API connections</li>
+                            <li>• ElevenLabs Scribe v2 real-time connections work.</li>
+                            <li>• OpenAI Whisper transcription works.</li>
+                            <li>• Anthropic requests work.</li>
                         </ul>
                     </div>
                     <div>
                         <h4 class="font-display text-amber-400 text-sm mb-2">Other changes</h4>
                         <ul class="text-gray-400 text-sm space-y-1">
-                            <li>• Updated remote client for Cloudflare tunnel support</li>
-                            <li>• Simplified mobile remote UI (uses native voice keyboard)</li>
-                            <li>• Added WebSocket protocol support for localhost</li>
+                            <li>• The phone remote supports Cloudflare tunnels.</li>
+                            <li>• The phone remote uses the voice input on the phone's keyboard instead of its own voice buttons.</li>
+                            <li>• WebSocket connections to localhost work.</li>
                         </ul>
                     </div>
                 </div>
@@ -864,28 +836,25 @@
                     <span class="text-gray-500 text-sm">January 10, 2026</span>
                 </div>
 
-                <h2 class="font-display text-2xl text-chrome mb-4">ElevenLabs Scribe v2 Real-time</h2>
+                <h2 class="font-display text-2xl text-chrome mb-4">Adds real-time transcription with ElevenLabs Scribe v2</h2>
 
-                <p class="text-gray-400 mb-6">Real-time speech-to-text with ElevenLabs Scribe v2 WebSocket streaming. Ultra-low latency (~150ms) with automatic voice activity detection.</p>
+                <p class="text-gray-400 mb-6">Your words appear about 150 ms after you say them. With batch transcription, you wait until the recording ends.</p>
 
                 <div class="grid md:grid-cols-2 gap-6">
                     <div>
                         <h4 class="font-display text-accent text-sm mb-2">Added</h4>
                         <ul class="text-gray-400 text-sm space-y-1">
-                            <li>• <strong>ElevenLabs Scribe v2 Real-time</strong> - WebSocket streaming transcription</li>
-                            <li>• ~150ms latency (vs seconds for batch)</li>
-                            <li>• Built-in VAD auto-commit when you stop speaking</li>
-                            <li>• Keyterms support - custom vocabulary for better accuracy</li>
-                            <li>• New model: "ElevenLabs Scribe v2" in model selector</li>
+                            <li>• You can select "ElevenLabs Scribe v2" in the model list.</li>
+                            <li>• The transcription finishes when you stop speaking.</li>
+                            <li>• You can add custom terms to improve accuracy.</li>
                         </ul>
                     </div>
                     <div>
                         <h4 class="font-display text-amber-400 text-sm mb-2">Technical</h4>
                         <ul class="text-gray-400 text-sm space-y-1">
-                            <li>• PCM 16-bit @ 16kHz audio streaming</li>
-                            <li>• AudioContext + ScriptProcessor capture</li>
-                            <li>• WebSocket reconnection with exponential backoff</li>
-                            <li>• Existing ElevenLabs batch API preserved as fallback</li>
+                            <li>• Audio streams as 16-bit PCM at 16kHz.</li>
+                            <li>• AudioBash reconnects if the connection drops. It waits longer after each failed attempt.</li>
+                            <li>• The ElevenLabs batch model is still available.</li>
                         </ul>
                     </div>
                 </div>
@@ -898,9 +867,9 @@
                     <span class="text-gray-500 text-sm">January 2, 2026</span>
                 </div>
 
-                <h2 class="font-display text-2xl text-chrome mb-4">macOS Stability & Stress Testing</h2>
+                <h2 class="font-display text-2xl text-chrome mb-4">Fixes AudioBash not opening on macOS</h2>
 
-                <p class="text-gray-400 mb-6">Critical fix for macOS app launch failure and comprehensive stress testing suite.</p>
+                <p class="text-gray-400 mb-6">A file that starts the terminal did not have permission to run, so AudioBash did not open on a Mac.</p>
 
                 <!-- Downloads -->
                 <div class="bg-void border border-white/10 p-4 mb-6">
@@ -925,18 +894,13 @@
                     <div>
                         <h4 class="font-display text-accent text-sm mb-2">Added</h4>
                         <ul class="text-gray-400 text-sm space-y-1">
-                            <li>• macOS stress test suite (18 automated tests)</li>
-                            <li>• PTY spawn/destroy cycle testing</li>
-                            <li>• File descriptor leak detection</li>
-                            <li>• Manual testing checklist for macOS</li>
-                            <li>• End-user testing automation script</li>
+                            <li>• The project has 18 automated macOS tests and a checklist for manual tests.</li>
                         </ul>
                     </div>
                     <div>
                         <h4 class="font-display text-ice text-sm mb-2">Fixed</h4>
                         <ul class="text-gray-400 text-sm space-y-1">
-                            <li>• <strong>Critical:</strong> App wouldn't launch on macOS due to spawn-helper missing execute permissions</li>
-                            <li>• afterPack hook now properly fixes node-pty binary permissions</li>
+                            <li>• The macOS build now gives the terminal helper file permission to run.</li>
                         </ul>
                     </div>
                 </div>
@@ -949,25 +913,24 @@
                     <span class="text-gray-500 text-sm">January 2, 2026</span>
                 </div>
 
-                <h2 class="font-display text-2xl text-chrome mb-4">Audio Notification Fix</h2>
+                <h2 class="font-display text-2xl text-chrome mb-4">Stops false sound alerts</h2>
 
-                <p class="text-gray-400 mb-6">Fixed false positive audio notifications when Claude Code mentions approval-related words in explanatory text.</p>
+                <p class="text-gray-400 mb-6">AudioBash played a sound when Claude Code used words such as "approve" in an explanation. It now plays only for a prompt that waits for your answer.</p>
 
                 <div class="grid md:grid-cols-2 gap-6">
                     <div>
                         <h4 class="font-display text-ice text-sm mb-2">Fixed</h4>
                         <ul class="text-gray-400 text-sm space-y-1">
-                            <li>• Audio chimes no longer trigger on words like "approve" in explanatory text</li>
-                            <li>• CLI input detection now uses end-anchored regex patterns</li>
-                            <li>• Buffer cleared after match to prevent re-triggering</li>
-                            <li>• ANSI escape codes stripped before pattern matching</li>
+                            <li>• Words such as "approve" in normal text no longer play a sound.</li>
+                            <li>• The same prompt no longer plays the sound again.</li>
+                            <li>• Color codes in the terminal output no longer affect prompt detection.</li>
                         </ul>
                     </div>
                     <div>
                         <h4 class="font-display text-amber-400 text-sm mb-2">Changed</h4>
                         <ul class="text-gray-400 text-sm space-y-1">
-                            <li>• Only last 500 chars checked for prompts (was 2000)</li>
-                            <li>• Patterns require specific formats like [Y/n] at end of output</li>
+                            <li>• AudioBash checks the last 500 characters of output for a prompt instead of the last 2,000.</li>
+                            <li>• A prompt must have a specific format, such as [Y/n], at the end of the output.</li>
                         </ul>
                     </div>
                 </div>
@@ -980,34 +943,32 @@
                     <span class="text-gray-500 text-sm">January 2, 2026</span>
                 </div>
 
-                <h2 class="font-display text-2xl text-chrome mb-4">macOS Support</h2>
+                <h2 class="font-display text-2xl text-chrome mb-4">Adds macOS support</h2>
 
-                <p class="text-gray-400 mb-6">AudioBash now runs natively on macOS! This major release brings full feature parity between Windows and macOS with native Apple Silicon and Intel builds.</p>
+                <p class="text-gray-400 mb-6">AudioBash now runs on Apple Silicon and Intel Macs.</p>
 
                 <div class="grid md:grid-cols-2 gap-6">
                     <div>
                         <h4 class="font-display text-accent text-sm mb-2">Added</h4>
                         <ul class="text-gray-400 text-sm space-y-1">
-                            <li>• Full macOS support with native arm64 and x64 builds</li>
-                            <li>• DMG installer for macOS</li>
-                            <li>• Cross-platform shell detection (zsh on Mac, PowerShell on Windows)</li>
-                            <li>• Platform-aware AI agent mode</li>
-                            <li>• 120+ cross-platform tests</li>
-                            <li>• CI/CD pipeline for multi-platform builds</li>
+                            <li>• The Mac app has separate arm64 and x64 builds and installs from a DMG.</li>
+                            <li>• New terminals start zsh on a Mac and PowerShell on Windows.</li>
+                            <li>• Agent mode writes commands for the system that you use.</li>
+                            <li>• The project has more than 120 automated tests on both systems.</li>
                         </ul>
                     </div>
                     <div>
                         <h4 class="font-display text-ice text-sm mb-2">Fixed</h4>
                         <ul class="text-gray-400 text-sm space-y-1">
-                            <li>• xterm.js focus issues on macOS</li>
-                            <li>• postcss.config ESM syntax for Node 18</li>
-                            <li>• Icon size requirements for macOS DMG</li>
+                            <li>• The terminal accepts keyboard input on macOS.</li>
+                            <li>• The project builds with Node 18.</li>
+                            <li>• The app icon has the size that the Mac DMG requires.</li>
                         </ul>
                     </div>
                 </div>
 
                 <div class="mt-4 pt-4 border-t border-white/10">
-                    <a href="macos.html" class="text-accent hover:underline text-sm">Read the full macOS announcement →</a>
+                    <a href="macos.html" class="text-accent hover:underline text-sm">Read about AudioBash for macOS →</a>
                 </div>
             </article>
 
@@ -1018,29 +979,28 @@
                     <span class="text-gray-500 text-sm">December 11, 2025</span>
                 </div>
 
-                <h2 class="font-display text-2xl text-chrome mb-4">Custom instructions & vocabulary</h2>
+                <h2 class="font-display text-2xl text-chrome mb-4">Adds custom instructions, custom vocabulary, and sound alerts</h2>
 
-                <p class="text-gray-400 mb-6">Major release with personalization features and expanded keyboard shortcuts.</p>
+                <p class="text-gray-400 mb-6">You can tell the AI how to write your commands and correct words that it often mishears.</p>
 
                 <div class="grid md:grid-cols-2 gap-6">
                     <div>
                         <h4 class="font-display text-accent text-sm mb-2">Added</h4>
                         <ul class="text-gray-400 text-sm space-y-1">
-                            <li>• Custom instructions for raw and agent modes</li>
-                            <li>• Custom vocabulary/pronunciations mapping</li>
-                            <li>• CLI input notifications with audio chime</li>
-                            <li>• 14 keyboard shortcuts (Alt+A, Alt+M, Alt+C, Alt+L, etc.)</li>
-                            <li>• Resend last transcription (Alt+R)</li>
-                            <li>• Tab switching shortcuts (Alt+1-4)</li>
-                            <li>• Custom installer branding</li>
+                            <li>• You can write separate instructions for raw mode and agent mode.</li>
+                            <li>• You can map a spoken word to the spelling that you want.</li>
+                            <li>• A sound plays when a command-line tool waits for your input.</li>
+                            <li>• There are 14 keyboard shortcuts, such as Alt+A, Alt+M, Alt+C, and Alt+L.</li>
+                            <li>• Alt+R sends the last transcription again.</li>
+                            <li>• Alt+1 to Alt+4 switch tabs.</li>
+                            <li>• The Windows installer has AudioBash images.</li>
                         </ul>
                     </div>
                     <div>
                         <h4 class="font-display text-ice text-sm mb-2">Changed</h4>
                         <ul class="text-gray-400 text-sm space-y-1">
-                            <li>• Voice mode state shared between App and VoiceOverlay</li>
-                            <li>• Settings UI reorganized with categorized shortcuts</li>
-                            <li>• Last transcription saved for resend feature</li>
+                            <li>• The app and the voice panel now use the same voice mode.</li>
+                            <li>• The Settings window groups shortcuts by category.</li>
                         </ul>
                     </div>
                 </div>
@@ -1053,16 +1013,16 @@
                     <span class="text-gray-500 text-sm">December 11, 2025</span>
                 </div>
 
-                <h2 class="font-display text-xl text-chrome mb-4">Split view & tab management</h2>
+                <h2 class="font-display text-xl text-chrome mb-4">Adds split view and tab names</h2>
 
                 <div>
                     <h4 class="font-display text-accent text-sm mb-2">Added</h4>
                     <ul class="text-gray-400 text-sm space-y-1">
-                        <li>• Split view with 5 layout modes (single, horizontal, vertical, 2x2, 1+2)</li>
-                        <li>• Resizable terminal panes with drag dividers</li>
-                        <li>• Focus indicator showing which terminal receives voice</li>
-                        <li>• Tab rename (double-click to edit)</li>
-                        <li>• Custom installer branding with images</li>
+                        <li>• Split view has five layouts: single, horizontal, vertical, 2x2, and 1+2.</li>
+                        <li>• You can drag a divider to resize panes.</li>
+                        <li>• A marker shows which terminal receives your voice input.</li>
+                        <li>• You can double-click a tab to rename it.</li>
+                        <li>• The Windows installer has AudioBash images.</li>
                     </ul>
                 </div>
             </article>
@@ -1074,13 +1034,12 @@
                     <span class="text-gray-500 text-sm">December 10, 2025</span>
                 </div>
 
-                <h2 class="font-display text-xl text-chrome mb-4">Bug fixes & stability</h2>
+                <h2 class="font-display text-xl text-chrome mb-4">Fixes the tray icon</h2>
 
                 <div>
                     <h4 class="font-display text-ice text-sm mb-2">Fixed</h4>
                     <ul class="text-gray-400 text-sm space-y-1">
-                        <li>• Tray icon visibility in packaged builds</li>
-                        <li>• Icon path resolution for production</li>
+                        <li>• The tray icon now appears in the installed app.</li>
                     </ul>
                 </div>
             </article>
@@ -1092,15 +1051,14 @@
                     <span class="text-gray-500 text-sm">December 10, 2025</span>
                 </div>
 
-                <h2 class="font-display text-xl text-chrome mb-4">Context-aware agent & quick navigation</h2>
+                <h2 class="font-display text-xl text-chrome mb-4">Adds terminal context to agent mode and quick folder navigation</h2>
 
                 <div>
                     <h4 class="font-display text-accent text-sm mb-2">Added</h4>
                     <ul class="text-gray-400 text-sm space-y-1">
-                        <li>• Context-aware agent mode (understands cwd, recent output, errors)</li>
-                        <li>• Quick directory navigation panel</li>
-                        <li>• Recent and favorite directories</li>
-                        <li>• Directory bookmarking</li>
+                        <li>• Agent mode uses your current folder, recent output, and errors to write a command.</li>
+                        <li>• A new panel lists your recent and favorite folders.</li>
+                        <li>• You can bookmark a folder.</li>
                     </ul>
                 </div>
             </article>
@@ -1112,20 +1070,20 @@
                     <span class="text-gray-500 text-sm">December 9, 2025</span>
                 </div>
 
-                <h2 class="font-display text-xl text-chrome mb-4">Initial public release</h2>
+                <h2 class="font-display text-xl text-chrome mb-4">Releases AudioBash to the public</h2>
 
-                <p class="text-gray-400 mb-4">The first public release of AudioBash!</p>
+                <p class="text-gray-400 mb-4">This is the first public version.</p>
 
                 <div>
                     <h4 class="font-display text-accent text-sm mb-2">Features</h4>
                     <ul class="text-gray-400 text-sm space-y-1">
-                        <li>• Voice-to-terminal transcription</li>
-                        <li>• Multi-tab terminal support (up to 4 tabs)</li>
-                        <li>• Multiple AI provider support (Gemini, OpenAI, Claude, Groq)</li>
-                        <li>• System tray integration</li>
-                        <li>• Global keyboard shortcuts</li>
-                        <li>• Theme selection (Void, Cyberpunk, Matrix, Amber, Ice)</li>
-                        <li>• CRT scanline effect</li>
+                        <li>• You can speak to type text in the terminal.</li>
+                        <li>• You can open up to four tabs.</li>
+                        <li>• You can use Gemini, OpenAI, Claude, or Groq.</li>
+                        <li>• AudioBash has a system tray icon.</li>
+                        <li>• Keyboard shortcuts work while another app is active.</li>
+                        <li>• The themes are Void, Cyberpunk, Matrix, Amber, and Ice.</li>
+                        <li>• You can turn on a CRT scanline effect.</li>
                     </ul>
                 </div>
             </article>
@@ -1138,50 +1096,50 @@
 
             <div class="grid md:grid-cols-2 gap-6">
 
-                <!-- v3.1 — Stability & keyboard shortcuts -->
+                <!-- Finished items -->
                 <div class="bg-panel border border-accent/40 p-6">
                     <div class="flex items-center gap-3 mb-4">
-                        <span class="border border-accent text-accent text-xs font-display px-2 py-0.5">v3.1</span>
-                        <h4 class="font-display text-accent text-sm">Stability & keyboard shortcuts</h4>
+                        <span class="border border-accent text-accent text-xs font-display px-2 py-0.5">done</span>
+                        <h4 class="font-display text-accent text-sm">Finished</h4>
                     </div>
                     <ul class="text-gray-400 text-sm space-y-2">
                         <li class="flex items-center gap-2">
                             <span class="w-4 h-4 bg-accent flex items-center justify-center flex-shrink-0">
                                 <svg class="w-3 h-3 text-black" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
                             </span>
-                            Pane system hardening
+                            macOS code signing and notarization
                         </li>
                         <li class="flex items-center gap-2">
                             <span class="w-4 h-4 bg-accent flex items-center justify-center flex-shrink-0">
                                 <svg class="w-3 h-3 text-black" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
                             </span>
-                            Voice pipeline reliability
+                            Named pane layouts
                         </li>
                         <li class="flex items-center gap-2">
-                            <span class="w-4 h-4 border border-white/20 flex-shrink-0"></span>
-                            Customizable keyboard shortcuts
+                            <span class="w-4 h-4 bg-accent flex items-center justify-center flex-shrink-0">
+                                <svg class="w-3 h-3 text-black" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                            </span>
+                            Continuous listening mode
                         </li>
                         <li class="flex items-center gap-2">
-                            <span class="w-4 h-4 border border-white/20 flex-shrink-0"></span>
-                            Performance optimization
+                            <span class="w-4 h-4 bg-accent flex items-center justify-center flex-shrink-0">
+                                <svg class="w-3 h-3 text-black" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                            </span>
+                            Local transcription with whisper.cpp
                         </li>
                     </ul>
                 </div>
 
-                <!-- v3.5 — Voice evolution -->
+                <!-- v3.5 -->
                 <div class="bg-panel border border-ice/40 p-6">
                     <div class="flex items-center gap-3 mb-4">
                         <span class="border border-ice text-ice text-xs font-display px-2 py-0.5">v3.5</span>
-                        <h4 class="font-display text-ice text-sm">Voice evolution</h4>
+                        <h4 class="font-display text-ice text-sm">Voice input</h4>
                     </div>
                     <ul class="text-gray-400 text-sm space-y-2">
                         <li class="flex items-center gap-2">
                             <span class="w-4 h-4 border border-white/20 flex-shrink-0"></span>
-                            Voice command history browser
-                        </li>
-                        <li class="flex items-center gap-2">
-                            <span class="w-4 h-4 border border-white/20 flex-shrink-0"></span>
-                            Continuous listening mode
+                            Voice command history
                         </li>
                         <li class="flex items-center gap-2">
                             <span class="w-4 h-4 border border-white/20 flex-shrink-0"></span>
@@ -1189,55 +1147,43 @@
                         </li>
                         <li class="flex items-center gap-2">
                             <span class="w-4 h-4 border border-white/20 flex-shrink-0"></span>
-                            Audio input device selection
+                            Microphone selection
                         </li>
                     </ul>
                 </div>
 
-                <!-- v4.0 — Sessions, workspaces, and signed distribution -->
+                <!-- v4.0 -->
                 <div class="bg-panel border border-apple/40 p-6">
                     <div class="flex items-center gap-3 mb-4">
                         <span class="border border-apple text-apple text-xs font-display px-2 py-0.5">v4.0</span>
-                        <h4 class="font-display text-apple text-sm">Sessions, workspaces & signed distribution</h4>
+                        <h4 class="font-display text-apple text-sm">Updates and layouts</h4>
                     </div>
                     <ul class="text-gray-400 text-sm space-y-2">
                         <li class="flex items-center gap-2">
                             <span class="w-4 h-4 border border-white/20 flex-shrink-0"></span>
-                            macOS code signing & notarization
+                            Automatic updates
                         </li>
                         <li class="flex items-center gap-2">
                             <span class="w-4 h-4 border border-white/20 flex-shrink-0"></span>
-                            Auto-update via electron-updater
-                        </li>
-                        <li class="flex items-center gap-2">
-                            <span class="w-4 h-4 bg-apple flex items-center justify-center flex-shrink-0">
-                                <svg class="w-3 h-3 text-black" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                            </span>
-                            Named terminal sessions
-                        </li>
-                        <li class="flex items-center gap-2">
-                            <span class="w-4 h-4 border border-white/20 flex-shrink-0"></span>
-                            Project-based pane layouts
+                            Pane layouts for each project
                         </li>
                     </ul>
                 </div>
 
-                <!-- Future / exploratory -->
+                <!-- No version set -->
                 <div class="bg-void border border-white/10 p-6">
                     <div class="flex items-center gap-3 mb-4">
                         <span class="border border-white/10 text-gray-500 text-xs font-display px-2 py-0.5">future</span>
-                        <h4 class="font-display text-gray-500 text-sm">Exploratory</h4>
+                        <h4 class="font-display text-gray-500 text-sm">No version set</h4>
                     </div>
                     <ul class="text-gray-500 text-sm space-y-2">
                         <li class="flex items-center gap-2">
-                            <span class="w-4 h-4 bg-gray-500 flex items-center justify-center flex-shrink-0">
-                                <svg class="w-3 h-3 text-black" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                            </span>
-                            Local transcription (whisper.cpp)
+                            <span class="w-4 h-4 border border-white/20 flex-shrink-0"></span>
+                            Customizable keyboard shortcuts
                         </li>
                         <li class="flex items-center gap-2">
                             <span class="w-4 h-4 border border-white/20 flex-shrink-0"></span>
-                            Multi-language transcription
+                            Transcription in more languages
                         </li>
                         <li class="flex items-center gap-2">
                             <span class="w-4 h-4 border border-white/20 flex-shrink-0"></span>
@@ -1245,7 +1191,7 @@
                         </li>
                         <li class="flex items-center gap-2">
                             <span class="w-4 h-4 border border-white/20 flex-shrink-0"></span>
-                            Custom voice command aliases
+                            Custom names for voice commands
                         </li>
                     </ul>
                 </div>

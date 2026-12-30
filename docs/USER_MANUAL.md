@@ -1,6 +1,6 @@
 # AudioBash user manual
 
-**Version 2.4.1** | Voice-controlled terminal for Claude Code
+For version 3.4.2 on Windows, macOS, and Linux
 
 ---
 
@@ -10,22 +10,22 @@
 2. [Installation](#installation)
    - [Windows installation](#windows-installation)
    - [macOS installation](#macos-installation)
+   - [Linux installation](#linux-installation)
 3. [First-time setup](#first-time-setup)
 4. [Using AudioBash](#using-audiobash)
    - [Keyboard shortcuts](#keyboard-shortcuts)
    - [Voice recording](#voice-recording)
    - [Terminal modes](#terminal-modes)
-   - [Multi-tab interface](#multi-tab-interface)
-   - [Split view layouts](#split-view-layouts)
+   - [Tabs](#tabs)
+   - [Panes](#panes)
    - [Preview pane](#preview-pane)
-5. [Settings & configuration](#settings--configuration)
+5. [Settings](#settings)
    - [API keys](#api-keys)
    - [Transcription providers](#transcription-providers)
    - [Local Whisper (offline)](#local-whisper-offline)
-   - [Voice activity detection](#voice-activity-detection)
+   - [Recording modes](#recording-modes)
    - [Custom vocabulary](#custom-vocabulary)
    - [Custom instructions](#custom-instructions)
-   - [Text-to-speech](#text-to-speech)
 6. [Troubleshooting](#troubleshooting)
 7. [FAQ](#faq)
 
@@ -33,22 +33,18 @@
 
 ## Introduction
 
-AudioBash is a voice-controlled terminal application designed to work with Claude Code. Instead of typing commands, you can speak them directly into your terminal. The app transcribes your voice using AI-powered speech recognition and executes commands in a real terminal environment.
+AudioBash is a terminal that you control with your voice. It turns your speech into text, types the text into the terminal, and presses Enter for you. You can use it with Claude Code or any other command-line program.
 
 ### Key features
 
-- **Push-to-talk voice input** — Hold a hotkey to record, release to transcribe and execute
-- **Multi-provider transcription** — Gemini, ElevenLabs, or local Whisper
-- **Local Whisper** — Offline transcription with no API key required
-- **ElevenLabs real-time streaming** — WebSocket-based transcription at ~150ms latency
-- **Voice activity detection** — Auto-commit on silence with ElevenLabs Scribe v2
-- **Real terminal environment** — Full PTY (pseudo-terminal) with shell access
-- **Split view** — 5 layout modes with resizable panes
-- **Preview pane** — Embedded web preview with auto-refresh and screenshot capture
-- **Model cycling** — Click the model name in the voice overlay to switch providers
-- **Custom vocabulary** — Map misheard words to correct spellings
-- **Cross-platform** — Windows 10/11 and macOS (Intel & Apple Silicon)
-- **Global hotkeys** — Control recording from anywhere on your system
+- You press a shortcut to start recording and press it again to stop. The shortcut works while you use another app.
+- You can transcribe with Gemini, ElevenLabs, local Whisper, or your own Parakeet server.
+- Local Whisper works offline without an API key.
+- ElevenLabs Scribe v2 shows your words about 150 ms after you say them.
+- Agent mode turns plain English into a shell command.
+- You can open up to four terminals in tabs or split panes.
+- The preview pane shows web pages and local files next to your terminal.
+- You can add words that AudioBash often mishears to a custom vocabulary.
 
 ---
 
@@ -65,21 +61,19 @@ AudioBash is a voice-controlled terminal application designed to work with Claud
 #### Installation steps
 
 1. **Download the installer**
-   - Visit [audiobash.app](https://audiobash.app) or the [GitHub releases page](https://github.com/jamditis/audiobash/releases)
-   - Download the latest `.exe` installer
+   - Visit [audiobash.app](https://audiobash.app) or the [GitHub releases page](https://github.com/jamditis/audiobash/releases).
+   - Download the latest `.exe` installer.
 
 2. **Run the installer**
-   - Double-click the downloaded `.exe` file
-   - If Windows SmartScreen appears, click "More info" → "Run anyway"
-   - Follow the installation wizard
+   - Double-click the `.exe` file.
+   - If Windows SmartScreen appears, click "More info" → "Run anyway".
+   - Follow the steps in the installer.
 
-3. **Launch AudioBash**
-   - Find AudioBash in your Start Menu
-   - Or double-click the desktop shortcut
+3. **Open AudioBash**
+   - Use the Start menu or the desktop shortcut.
 
 4. **Grant microphone access**
-   - Windows will prompt for microphone permission on first use
-   - Click "Yes" to allow
+   - Windows asks for permission the first time you record. Click "Yes".
 
 ---
 
@@ -95,15 +89,15 @@ AudioBash is a voice-controlled terminal application designed to work with Claud
 #### Installation steps
 
 1. **Download the DMG**
-   - Visit [audiobash.app](https://audiobash.app) or the [GitHub releases page](https://github.com/jamditis/audiobash/releases)
-   - Download the appropriate version:
-     - **Apple Silicon (M1/M2/M3/M4)**: `AudioBash-3.4.2-arm64.dmg`
-     - **Intel Macs**: `AudioBash-3.4.2-x64.dmg`
+   - Visit [audiobash.app](https://audiobash.app) or the [GitHub releases page](https://github.com/jamditis/audiobash/releases).
+   - Download the version for your Mac:
+     - **Apple Silicon (M1/M2/M3/M4):** `AudioBash-3.4.2-arm64.dmg`
+     - **Intel Macs:** `AudioBash-3.4.2-x64.dmg`
 
 2. **Install the app**
-   - Double-click the downloaded `.dmg` file
-   - Drag `AudioBash.app` to the Applications folder
-   - Eject the DMG
+   - Double-click the `.dmg` file.
+   - Drag `AudioBash.app` to the Applications folder.
+   - Eject the DMG.
 
 3. **Open AudioBash**
 
@@ -111,41 +105,54 @@ AudioBash is a voice-controlled terminal application designed to work with Claud
 
 4. **Grant permissions**
 
-   macOS will request the following:
+   macOS asks for two permissions:
 
-   - **Microphone access**: Required for voice recording
+   - **Microphone access** lets AudioBash record your voice.
      - System Settings → Privacy & Security → Microphone → enable AudioBash
 
-   - **Accessibility access**: Required for global hotkeys
+   - **Accessibility access** lets shortcuts work while you use another app.
      - System Settings → Privacy & Security → Accessibility → add AudioBash
+
+---
+
+### Linux installation
+
+You need a 64-bit (x64) distribution.
+
+- **AppImage:** Run `chmod +x AudioBash-*.AppImage`, then open the file.
+- **Debian or Ubuntu:** Run `sudo dpkg -i AudioBash-*.deb`.
+
+Under Wayland, global shortcuts work only if your desktop supports the GlobalShortcuts portal. If a shortcut doesn't respond, use an X11 session or the on-screen controls.
 
 ---
 
 ## First-time setup
 
-When you launch AudioBash for the first time, you'll see the onboarding wizard.
+The first time you open AudioBash, a short welcome tour explains the main features. Then follow these steps.
 
-### Step 1: Choose your transcription provider
+### Step 1: Choose a transcription service
 
 | Provider | Best for | API key source |
 |----------|----------|----------------|
-| **Gemini** (recommended) | Fast, accurate, free tier | [aistudio.google.com](https://aistudio.google.com/app/apikey) |
-| **ElevenLabs** | Real-time streaming (~150ms) | [elevenlabs.io](https://elevenlabs.io) |
-| **Local Whisper** | Offline, no API key | Built-in (downloads model on first use) |
+| **Gemini** (recommended) | Most users. Google offers a free tier. | [aistudio.google.com](https://aistudio.google.com/app/apikey) |
+| **ElevenLabs** | Text that appears as you speak (about 150 ms) | [elevenlabs.io](https://elevenlabs.io) |
+| **Local Whisper** | Offline use | Not needed |
 
 ### Step 2: Enter your API key
 
-1. Click the **gear icon** (⚙) in the top-right corner
-2. Select your transcription provider from the dropdown
-3. Paste your API key (not needed for local Whisper)
-4. Click "Save"
+1. Click the **gear icon** in the top-right corner.
+2. Paste the key in the Gemini or ElevenLabs field under API Keys.
+3. Select a model under Transcription model.
+4. Click "Save".
+
+For local Whisper, follow the steps in [Local Whisper (offline)](#local-whisper-offline).
 
 ### Step 3: Test voice recording
 
-1. Press **Option+S** (Mac) or **Alt+S** (Windows) to start recording
-2. Say a simple command: "list files in current directory"
-3. Press **Option+S** or **Alt+S** again to stop
-4. Watch the transcription appear in the terminal
+1. Press **Option+S** (Mac) or **Alt+S** (Windows and Linux) to start recording.
+2. Say a simple command, such as "list files in current directory".
+3. Press the shortcut again to stop.
+4. Check that the text appears in the terminal.
 
 ---
 
@@ -153,161 +160,141 @@ When you launch AudioBash for the first time, you'll see the onboarding wizard.
 
 ### Keyboard shortcuts
 
-| Action | Windows | macOS |
-|--------|---------|-------|
+| Action | Windows / Linux | macOS |
+|--------|-----------------|-------|
 | Start/stop recording | `Alt+S` | `Option+S` |
 | Cancel recording | `Alt+A` | `Option+A` |
 | Toggle raw/agent mode | `Alt+M` | `Option+M` |
 | Show/hide window | `Alt+H` | `Option+H` |
 | Clear terminal | `Alt+C` | `Option+C` |
 | Cycle layouts | `Alt+L` | `Option+L` |
-| New tab | `Ctrl+T` | `Cmd+T` |
-| Close tab | `Ctrl+W` | `Cmd+W` |
-| Next tab | `Ctrl+Tab` | `Ctrl+Tab` |
-| Previous tab | `Ctrl+Shift+Tab` | `Ctrl+Shift+Tab` |
+| Resend last transcription | `Alt+R` | `Option+R` |
+| Switch to tab 1-4 | `Alt+1` to `Alt+4` | `Option+1` to `Option+4` |
+| Focus next or previous pane | `Alt+Right` / `Alt+Left` | `Option+Right` / `Option+Left` |
+| Split pane horizontally | `Alt+-` | `Option+-` |
+| Split pane vertically | `Alt+\` | `Option+\` |
+| Resize pane | `Alt+Shift+Arrow` | `Option+Shift+Arrow` |
+| Zoom or unzoom pane | `Alt+Z` | `Option+Z` |
+| Close pane | `Alt+W` | `Option+W` |
+| Bookmark current folder | `Alt+B` | `Option+B` |
+| Show/hide preview pane | `Alt+P` | `Option+P` |
+| Save a preview screenshot | `Alt+Shift+P` | `Option+Shift+P` |
 
 ### Voice recording
 
-AudioBash uses a **push-to-talk** model:
-
-1. **Press** the hotkey to start recording
-2. **Speak** your command clearly
-3. **Press again** to stop and transcribe
+1. Press `Alt+S` (`Option+S` on a Mac) to start recording.
+2. Speak your command.
+3. Press the shortcut again to stop. AudioBash then transcribes your speech.
 
 #### Recording states
 
 | Indicator | Meaning |
 |-----------|---------|
-| Red pulse | Recording in progress |
-| Yellow | Processing/transcribing |
+| Red pulse | Recording |
+| Yellow | Transcribing |
 | Green | Ready to record |
 | Gray | Disabled or no API key |
 
 #### Tips for best results
 
-- Speak clearly at a natural pace
-- Pause briefly before complex commands
-- Background noise is handled, but quieter environments work better
-- Wait for the previous command to finish before recording the next
+- Speak clearly at your normal speed.
+- Record in a quiet place.
+- Wait for the last command to finish before you record the next one.
 
 ### Terminal modes
 
-AudioBash has two modes for handling voice input:
+AudioBash has two voice modes. To switch, press **Alt+M** (Windows and Linux) or **Option+M** (Mac).
 
 #### Raw mode (default)
-- Transcribed text is sent directly to the terminal
-- What you say is exactly what gets typed
-- Best for simple commands when you know the exact syntax
 
-**Example:** "cd projects" → `cd projects` is typed
+AudioBash types your exact words. Use raw mode for commands that you know and for talking to Claude Code.
+
+**Example:** Say "cd projects", and AudioBash types `cd projects`.
 
 #### Agent mode
-- An AI interprets your intent and generates the appropriate command
-- Handles natural language requests
-- Best for complex tasks when you're unsure of exact syntax
 
-**Example:** "show me all JavaScript files modified in the last week" → `find . -name "*.js" -mtime -7`
+You say what you want in plain English, and the AI writes the command. Use agent mode when you don't know the exact command.
 
-Toggle between modes with **Alt+M** (Windows) or **Option+M** (Mac).
+**Example:** Say "show me all JavaScript files modified in the last week", and AudioBash types `find . -name "*.js" -mtime -7`.
 
-### Multi-tab interface
+### Tabs
 
-AudioBash supports multiple terminal tabs:
+You can open up to four tabs. Each tab has its own folder, command history, and shell.
 
-- **New tab**: Click the `+` button or press `Ctrl/Cmd+T`
-- **Switch tabs**: Click on tabs or use `Ctrl+Tab`
-- **Close tab**: Click the `×` on the tab or press `Ctrl/Cmd+W`
-- **Rename tab**: Double-click the tab title
+- **New tab:** Click the `+` button.
+- **Switch tabs:** Click a tab or press `Alt+1` to `Alt+4`.
+- **Close tab:** Click the `×` on the tab.
+- **Rename tab:** Double-click the tab title.
 
-Each tab maintains its own working directory, command history, and shell session.
+### Panes
 
-### Split view layouts
+Press **Alt+L** (Windows and Linux) or **Option+L** (Mac) to go through the five preset layouts:
 
-Press **Alt+L** (Windows) or **Option+L** (Mac) to cycle through 5 layout modes:
+1. **Single** shows one terminal.
+2. **Side by side** shows two terminals next to each other.
+3. **Stacked** shows two terminals, one above the other.
+4. **Grid** shows four terminals.
+5. **Main and sidebar** shows one large terminal and one narrow terminal.
 
-1. **Full** — Single terminal, full width
-2. **Split horizontal** — Two terminals side by side
-3. **Split vertical** — Two terminals stacked
-4. **Triple** — Three-pane layout
-5. **Quad** — Four-pane layout
-
-Pane dividers are resizable by dragging.
+You can also split any pane from its toolbar. Drag a divider to resize panes, or double-click it to make them equal.
 
 ### Preview pane
 
-The embedded preview pane shows web content alongside your terminal:
-
-- Auto-refreshes when files change
-- Screenshot capture for sharing
-- Useful for front-end development with live reload
+The preview pane shows a localhost page, HTML, Markdown, or an image next to your terminal. It reloads when a local file changes. A screenshot of the preview goes to your current folder and the clipboard.
 
 ---
 
-## Settings & configuration
+## Settings
 
-Access settings by clicking the **gear icon** (⚙) in the top-right corner.
+To open Settings, click the **gear icon** in the top-right corner.
 
 ### API keys
 
-Store API keys for various services:
-
 | Setting | Purpose |
 |---------|---------|
-| Transcription API key | Speech-to-text (Gemini) |
-| ElevenLabs API key | Real-time streaming and text-to-speech |
+| Gemini API key | Transcription and agent mode with Gemini |
+| ElevenLabs API key | Transcription with ElevenLabs Scribe |
 
-All keys are encrypted using Electron's `safeStorage` API and stored locally.
+AudioBash encrypts your keys and stores them on your computer. If your system has no secure storage, AudioBash keeps a new key only until you close the app.
 
 ### Transcription providers
 
-Choose your preferred speech recognition service:
+- **Gemini 2.0 Flash** is fast, and Google offers a free tier. We recommend it for new users.
+- **Gemini 2.5 Flash** is a newer Gemini model.
+- **ElevenLabs Scribe** transcribes after you stop recording.
+- **ElevenLabs Scribe v2** shows your words about 150 ms after you say them.
+- **Local Whisper** works offline on your computer.
+- **Parakeet** works offline if you run your own Parakeet server on an NVIDIA GPU.
 
-- **Gemini 2.0 Flash** — Google's fast, accurate model (recommended, free tier)
-- **ElevenLabs Scribe** — Real-time WebSocket streaming at ~150ms latency
-- **Local Whisper** — Offline, runs on your machine
-
-Click the model name in the voice overlay to cycle between providers without opening settings.
+To switch models without opening Settings, click the model name in the voice panel.
 
 ### Local Whisper (offline)
 
-AudioBash includes built-in Whisper support for offline transcription:
+Local Whisper needs no API key, and your audio stays on your computer. To set it up:
 
-- No API key required
-- Downloads the model on first use (tiny/base/small sizes available)
-- Runs entirely on your machine
-- Good for privacy-sensitive use or when you don't have internet
+1. Install FFmpeg and make sure it is on your PATH.
+2. Open Settings and click "One-click setup". AudioBash downloads whisper.cpp and the small.en model (466 MB).
+3. Select the model.
 
-### Voice activity detection
+### Recording modes
 
-With ElevenLabs Scribe v2, AudioBash can detect when you stop speaking and auto-commit the transcription:
+The voice panel has three recording modes:
 
-- No need to press the hotkey again to stop
-- Transcription commits automatically after a silence threshold
-- Configure the silence duration in settings
+- **Manual** records until you press the shortcut again.
+- **Auto-stop** stops when you finish speaking.
+- **Continuous** keeps listening after each command.
 
 ### Custom vocabulary
 
-Map misheard words to their correct spellings:
+You can correct words that AudioBash often mishears:
 
-1. Open Settings → Custom vocabulary
-2. Add entries like: "see dee" → "cd", "git hub" → "GitHub"
-3. The corrections apply automatically to all transcriptions
+1. Open Settings and find Custom Vocabulary.
+2. Add an entry, such as "see dee" → "cd" or "git hub" → "GitHub".
+3. Click "Save".
 
 ### Custom instructions
 
-Add per-mode transcription guidance:
-
-- Tell the transcription provider extra context about your use case
-- Example: "I'm working on a Python project. Technical terms like pytest, venv, and pip are common."
-
-### Text-to-speech
-
-Enable spoken responses for terminal output:
-
-1. Enable "Text-to-speech" in settings
-2. Enter your ElevenLabs API key
-3. Choose a voice from the dropdown
-4. Adjust speech rate and volume
+You can write separate instructions for raw mode and agent mode. For example: "I'm working on a Python project. Technical terms like pytest, venv, and pip are common."
 
 ---
 
@@ -315,18 +302,17 @@ Enable spoken responses for terminal output:
 
 ### Windows issues
 
-#### "Windows protected your PC" SmartScreen warning
-- Click "More info" → "Run anyway"
-- This appears because the app isn't code-signed with a Windows certificate
+#### "Windows protected your PC" warning
+Click "More info" → "Run anyway". Windows shows this because the Windows installer is not code-signed.
 
 #### Global shortcuts not working
-- Check for conflicts with other applications
-- Try running AudioBash as administrator
-- Restart AudioBash
+- Check whether another app uses the same shortcut.
+- Restart AudioBash.
+- Run AudioBash as administrator.
 
 #### No sound in recording
 - Check Windows Sound Settings → Input
-- Ensure the correct microphone is selected
+- Check that the correct microphone is selected
 - Check microphone permissions in Windows Privacy settings
 
 ### macOS issues
@@ -335,11 +321,11 @@ Enable spoken responses for terminal output:
 Delete that copy and download the correct v3.4.2 DMG again from the [official release](https://github.com/jamditis/audiobash/releases/tag/v3.4.2). Do not override this warning. A signed and notarized release must pass Gatekeeper checks.
 
 #### App crashes on launch (Apple Silicon)
-This was fixed in v2.4.0. If you're running an older version, update to the latest release. The crash was caused by invalid code signatures on native binaries inside the app bundle.
+Version 2.4.0 fixed this crash. If you have an older version, install the latest release.
 
 #### Terminal doesn't accept keyboard input
 1. Click inside the terminal window
-2. If still not working, close and reopen the app
+2. Close and reopen the app
 3. Check that AudioBash has Accessibility permissions
 
 #### Global shortcuts (Option+S) not working
@@ -350,23 +336,22 @@ This was fixed in v2.4.0. If you're running an older version, update to the late
 
 #### Microphone not working
 1. System Settings → Privacy & Security → Microphone
-2. Ensure AudioBash is enabled
-3. Test your microphone in another app first
+2. Check that AudioBash is on
+3. Test your microphone in another app
 
 ### General issues
 
 #### "API key is invalid" error
-- Double-check you copied the entire key
-- Verify the key is for the correct provider
-- Some providers require billing to be set up
-- Try generating a new API key
+- Check that you copied the whole key.
+- Check that you pasted it in the field for the correct service.
+- Check whether the service needs billing details on your account.
+- Create a new API key.
 
 #### Transcription is inaccurate
 - Speak more slowly and clearly
 - Reduce background noise
 - Try a different transcription provider
-- Add common terms to your custom vocabulary
-- Check your internet connection (cloud providers require API calls)
+- Add words that AudioBash often mishears to your custom vocabulary
 
 #### Terminal shows garbled output
 - Press `Ctrl+C` to interrupt
@@ -378,26 +363,27 @@ This was fixed in v2.4.0. If you're running an older version, update to the late
 ## FAQ
 
 ### Is AudioBash free?
-Yes. AudioBash is free and open source. The cloud transcription services require API keys, which may have usage costs depending on the provider. Gemini offers a generous free tier, and local Whisper requires no API key at all.
+Yes. AudioBash is free and open source. Gemini and ElevenLabs need an API key and may charge you for use. Google offers a free tier for Gemini. Local Whisper is free and needs no key.
 
 ### Does AudioBash work offline?
-Partially. Local Whisper provides offline transcription with no internet required. Cloud providers (Gemini, ElevenLabs) require internet connectivity.
+Yes, if you use local Whisper or your own Parakeet server. Gemini and ElevenLabs need an internet connection.
 
 ### Can I use AudioBash with any shell?
-Yes. On Windows, it defaults to PowerShell. On macOS, it uses your default shell (usually zsh). You can start any shell by typing its name.
+Yes. AudioBash starts PowerShell on Windows and your default shell on macOS and Linux. You can choose another shell under Default shell in Settings, or type a shell's name to start it.
 
 ### Is my voice data private?
-When using cloud providers, your audio is sent to the chosen provider (Google, ElevenLabs) for processing. AudioBash does not store your recordings. For full privacy, use local Whisper — audio never leaves your machine. Review your provider's privacy policy for details.
+If you use Gemini or ElevenLabs, AudioBash sends your audio to that service. Agent mode also sends some terminal output, your current folder, and your last command. AudioBash does not keep your recordings. With local Whisper, your audio stays on your computer. See the [privacy policy](https://audiobash.app/privacy.html) for details.
 
 ### How do I update AudioBash?
-Download the latest version from [audiobash.app](https://audiobash.app) or the [GitHub releases page](https://github.com/jamditis/audiobash/releases) and install over your existing installation. Settings are preserved.
+Download the latest version from [audiobash.app](https://audiobash.app) or the [GitHub releases page](https://github.com/jamditis/audiobash/releases) and install it. Your settings stay in place.
 
 ### Can I use AudioBash with Claude Code CLI?
-Yes — that's exactly what it's designed for. Type `claude` in the terminal to start Claude Code, then use voice commands to interact with it.
+Yes. Type `claude` in the terminal to start Claude Code, then talk to it in raw mode.
 
 ### Where are settings stored?
 - **Windows**: `%APPDATA%\AudioBash\`
 - **macOS**: `~/Library/Application Support/AudioBash/`
+- **Linux**: `~/.config/audiobash/`
 
 ### How do I report bugs or request features?
 Visit [github.com/jamditis/audiobash/issues](https://github.com/jamditis/audiobash/issues)
@@ -414,4 +400,4 @@ Visit [github.com/jamditis/audiobash/issues](https://github.com/jamditis/audioba
 
 ---
 
-*AudioBash v2.4.1 — Voice-controlled terminal for Claude Code*
+*AudioBash v3.4.2*

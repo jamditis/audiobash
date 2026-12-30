@@ -4,11 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>What's new // AUDIOBASH</title>
-    <meta name="description" content="Recent updates, features, and improvements to AudioBash. The fun changelog.">
+    <meta name="description" content="New features and fixes in each AudioBash version.">
 
     <!-- Open Graph -->
     <meta property="og:title" content="What's new in AudioBash">
-    <meta property="og:description" content="Recent updates, features, and improvements. The fun changelog.">
+    <meta property="og:description" content="New features and fixes in each AudioBash version.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://audiobash.app/latest.html">
     <meta property="og:image" content="https://audiobash.app/og-image.png">
@@ -19,7 +19,7 @@
     <!-- Twitter card -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="What's new in AudioBash">
-    <meta name="twitter:description" content="Recent AudioBash updates, fixes, and release details.">
+    <meta name="twitter:description" content="New features and fixes in each AudioBash version.">
     <meta name="twitter:image" content="https://audiobash.app/og-image.png">
     <meta name="twitter:image:alt" content="What's new in AudioBash">
 
@@ -197,11 +197,11 @@
         <div class="text-center mb-16">
             <div class="inline-flex items-center gap-2 px-4 py-2 bg-accent/10 border border-accent/30 text-accent text-sm font-mono mb-6">
                 <span class="w-2 h-2 bg-accent rounded-full animate-pulse"></span>
-                <span data-version="Currently at v{version}">Currently at v3.4.2</span>
+                <span data-version="Current version: v{version}">Current version: v3.4.2</span>
             </div>
             <h1 class="font-display text-5xl md:text-6xl text-chrome mb-4">What's new</h1>
             <p class="text-gray-400 text-lg max-w-2xl mx-auto">
-                The stuff that ships. Features, fixes, and the occasional breakthrough.
+                New features and fixes in each AudioBash version, starting with the newest.
             </p>
         </div>
 
@@ -221,47 +221,41 @@
                             <span class="px-2 py-0.5 bg-accent/20 text-accent text-xs font-mono">LATEST</span>
                         </div>
 
-                        <h2 class="font-display text-2xl text-chrome mb-3">Your shell. A steadier shortcut. Security updates.</h2>
+                        <h2 class="font-display text-2xl text-chrome mb-3">Fixes the default shell setting and updates Electron</h2>
 
                         <p class="text-gray-400 mb-6 leading-relaxed">
-                            The default shell in Settings now controls the shell that new terminals start.
-                            If the shell is not installed, AudioBash says so and uses the default.
-                            Electron 43.10.1 brings current security fixes.
+                            The Default shell setting now controls which shell new terminals start.
+                            If that shell is not installed, AudioBash tells you and starts the default one.
                         </p>
 
-                        <div class="grid sm:grid-cols-3 gap-4 mb-6">
-                            <div class="bg-void border border-white/10 p-4">
-                                <div class="flex items-center gap-3 mb-2">
-                                    <i data-lucide="terminal" class="w-5 h-5 text-accent"></i>
-                                    <span class="text-chrome font-display">Default shell</span>
-                                </div>
-                                <div class="text-xs text-gray-500">New terminals start the shell that you select</div>
-                            </div>
+                        <div class="grid sm:grid-cols-3 gap-4">
                             <div class="bg-void border border-white/10 p-4">
                                 <div class="flex items-center gap-3 mb-2">
                                     <i data-lucide="mic" class="w-5 h-5 text-ice"></i>
                                     <span class="text-chrome font-display">Voice shortcut</span>
                                 </div>
-                                <div class="text-xs text-gray-500">Reads the current recording state before it acts</div>
+                                <div class="text-xs text-gray-500">Fixes a timing error that could make the shortcut act on an old recording state.</div>
+                            </div>
+                            <div class="bg-void border border-white/10 p-4">
+                                <div class="flex items-center gap-3 mb-2">
+                                    <i data-lucide="keyboard" class="w-5 h-5 text-accent"></i>
+                                    <span class="text-chrome font-display">Command preview</span>
+                                </div>
+                                <div class="text-xs text-gray-500">When preview is on, a transcript can no longer run a command before you press Enter.</div>
                             </div>
                             <div class="bg-void border border-white/10 p-4">
                                 <div class="flex items-center gap-3 mb-2">
                                     <i data-lucide="shield-check" class="w-5 h-5 text-volt"></i>
                                     <span class="text-chrome font-display">Security updates</span>
                                 </div>
-                                <div class="text-xs text-gray-500">Electron 43.10.1 with Node 24.24.0</div>
+                                <div class="text-xs text-gray-500">Moves to Electron 43.10.1, which includes Node 24.24.0 and current security fixes.</div>
                             </div>
-                        </div>
-
-                        <div class="flex flex-wrap gap-3">
-                            <span class="px-3 py-1.5 bg-accent/10 border border-accent/30 text-accent text-xs">Electron 43.10.1</span>
-                            <span class="px-3 py-1.5 bg-ice/10 border border-ice/30 text-ice text-xs">Shell selection</span>
                         </div>
                     </div>
                 </div>
             </article>
 
-            <!-- v3.4.0 - Supported runtime and process stability -->
+            <!-- v3.4.0 - Smaller downloads and Electron 43 -->
             <article class="update-card bg-panel border border-white/10 p-8" style="--card-accent: #ff3333;">
                 <div class="flex items-start gap-6">
                     <div class="feature-icon bg-accent/10 border border-accent/30 shrink-0 hidden sm:flex">
@@ -273,42 +267,36 @@
                             <span class="text-gray-500 text-sm">August 2026</span>
                         </div>
 
-                        <h2 class="font-display text-2xl text-chrome mb-3">Supported runtime. Smaller packages. Owned process trees.</h2>
+                        <h2 class="font-display text-2xl text-chrome mb-3">Makes downloads smaller and updates Electron</h2>
 
                         <p class="text-gray-400 mb-6 leading-relaxed">
-                            AudioBash now runs on Electron 43.4.1, a supported line that keeps macOS 12 compatibility.
-                            Windows terminal trees are owned by a Job Object, and macOS shell cleanup is bounded and verified.
-                            Compared with v3.3.1, the Windows installer is 51.5% smaller, AppImage is 50.3% smaller, and the Debian package is 49.6% smaller.
+                            AudioBash now runs on Electron 43.4.1, which still supports macOS 12. It replaces Electron 39, which
+                            no longer gets updates. On Windows and macOS, programs that you start in a terminal now stop when you
+                            close the tab or quit the app. The downloads for Windows and Linux are about half their v3.3.1 size.
                         </p>
 
-                        <div class="grid sm:grid-cols-3 gap-4 mb-6">
+                        <div class="grid sm:grid-cols-3 gap-4">
                             <div class="bg-void border border-white/10 p-4">
                                 <div class="flex items-center gap-3 mb-2">
-                                    <i data-lucide="shield-check" class="w-5 h-5 text-accent"></i>
-                                    <span class="text-chrome font-display">Supported runtime</span>
+                                    <i data-lucide="monitor" class="w-5 h-5 text-accent"></i>
+                                    <span class="text-chrome font-display">Windows installer</span>
                                 </div>
-                                <div class="text-xs text-gray-500">Electron 43.4.1 replaces the unsupported Electron 39 line</div>
+                                <div class="text-xs text-gray-500">106.4 MiB instead of 219.2 MiB (51.5% smaller)</div>
                             </div>
                             <div class="bg-void border border-white/10 p-4">
                                 <div class="flex items-center gap-3 mb-2">
-                                    <i data-lucide="network" class="w-5 h-5 text-ice"></i>
-                                    <span class="text-chrome font-display">Process cleanup</span>
+                                    <i data-lucide="terminal" class="w-5 h-5 text-ice"></i>
+                                    <span class="text-chrome font-display">Linux AppImage</span>
                                 </div>
-                                <div class="text-xs text-gray-500">Shell descendants stop with their tab or the app</div>
+                                <div class="text-xs text-gray-500">129.3 MiB instead of 260.4 MiB (50.3% smaller)</div>
                             </div>
                             <div class="bg-void border border-white/10 p-4">
                                 <div class="flex items-center gap-3 mb-2">
                                     <i data-lucide="package-check" class="w-5 h-5 text-volt"></i>
-                                    <span class="text-chrome font-display">Smaller packages</span>
+                                    <span class="text-chrome font-display">Debian package</span>
                                 </div>
-                                <div class="text-xs text-gray-500">51.5% smaller on Windows, 50.3% for AppImage, and 49.6% for Debian</div>
+                                <div class="text-xs text-gray-500">100.0 MiB instead of 198.3 MiB (49.6% smaller)</div>
                             </div>
-                        </div>
-
-                        <div class="flex flex-wrap gap-3">
-                            <span class="px-3 py-1.5 bg-accent/10 border border-accent/30 text-accent text-xs">Electron 43.4.1</span>
-                            <span class="px-3 py-1.5 bg-ice/10 border border-ice/30 text-ice text-xs">Process ownership</span>
-                            <span class="px-3 py-1.5 bg-volt/10 border border-volt/30 text-volt text-xs">Package pruning</span>
                         </div>
                     </div>
                 </div>
@@ -326,48 +314,17 @@
                             <span class="text-gray-500 text-sm">June 2026</span>
                         </div>
 
-                        <h2 class="font-display text-2xl text-chrome mb-3">Custom dictionary now works on local transcription.</h2>
+                        <h2 class="font-display text-2xl text-chrome mb-3">Applies the custom dictionary to local transcription</h2>
 
-                        <p class="text-gray-400 mb-6 leading-relaxed">
-                            The custom dictionary was silently ignored by the local Whisper and Parakeet paths — configured
-                            corrections only applied to the cloud providers. Now spoken-to-written entries apply to local model
-                            output too, matching the Gemini, OpenAI, and Anthropic behavior. Regression tests cover both local paths.
+                        <p class="text-gray-400 leading-relaxed">
+                            Your custom dictionary now corrects text from local Whisper and Parakeet.
+                            In earlier versions, the corrections applied only to cloud providers.
                         </p>
-
-                        <div class="grid sm:grid-cols-3 gap-4 mb-6">
-                            <div class="bg-void border border-white/10 p-4">
-                                <div class="flex items-center gap-3 mb-2">
-                                    <i data-lucide="book-marked" class="w-5 h-5 text-volt"></i>
-                                    <span class="text-chrome font-display">Local dictionary</span>
-                                </div>
-                                <div class="text-xs text-gray-500">Corrections apply to Whisper and Parakeet</div>
-                            </div>
-                            <div class="bg-void border border-white/10 p-4">
-                                <div class="flex items-center gap-3 mb-2">
-                                    <i data-lucide="git-compare" class="w-5 h-5 text-volt"></i>
-                                    <span class="text-chrome font-display">Matches cloud</span>
-                                </div>
-                                <div class="text-xs text-gray-500">Same behavior as the cloud providers</div>
-                            </div>
-                            <div class="bg-void border border-white/10 p-4">
-                                <div class="flex items-center gap-3 mb-2">
-                                    <i data-lucide="check-check" class="w-5 h-5 text-volt"></i>
-                                    <span class="text-chrome font-display">Regression-tested</span>
-                                </div>
-                                <div class="text-xs text-gray-500">New tests on both local paths</div>
-                            </div>
-                        </div>
-
-                        <div class="flex flex-wrap gap-3">
-                            <span class="px-3 py-1.5 bg-volt/10 border border-volt/30 text-volt text-xs">Custom dictionary</span>
-                            <span class="px-3 py-1.5 bg-volt/10 border border-volt/30 text-volt text-xs">Local Whisper</span>
-                            <span class="px-3 py-1.5 bg-volt/10 border border-volt/30 text-volt text-xs">Parakeet</span>
-                        </div>
                     </div>
                 </div>
             </article>
 
-            <!-- v3.3.0 - Linux builds, hardened transcription, Wayland shortcuts -->
+            <!-- v3.3.0 - Linux builds, Wayland shortcuts -->
             <article class="update-card bg-panel border border-white/10 p-8" style="--card-accent: #ccff00;">
                 <div class="flex items-start gap-6">
                     <div class="feature-icon bg-volt/10 border border-volt/30 shrink-0 hidden sm:flex">
@@ -379,50 +336,18 @@
                             <span class="text-gray-500 text-sm">June 2026</span>
                         </div>
 
-                        <h2 class="font-display text-2xl text-chrome mb-3">Linux lands. Transcription hardens.</h2>
+                        <h2 class="font-display text-2xl text-chrome mb-3">Adds Linux downloads and Wayland shortcuts</h2>
 
-                        <p class="text-gray-400 mb-6 leading-relaxed">
-                            AudioBash now ships AppImage and .deb downloads, so the voice terminal runs on Linux
-                            alongside Windows and macOS. Batch cloud transcription requests moved into the main process
-                            instead of the renderer. Global shortcuts register under Wayland, not just X11 — the Alt
-                            bindings work on modern Linux desktops.
+                        <p class="text-gray-400 leading-relaxed">
+                            You can now install AudioBash on x64 Linux from an AppImage or a .deb package. Global shortcuts
+                            such as Alt+S register under both X11 and Wayland. To limit where the app uses your API keys,
+                            batch cloud transcription requests moved into the main process of the app.
                         </p>
-
-                        <div class="grid sm:grid-cols-3 gap-4 mb-6">
-                            <div class="bg-void border border-white/10 p-4">
-                                <div class="flex items-center gap-3 mb-2">
-                                    <i data-lucide="terminal" class="w-5 h-5 text-volt"></i>
-                                    <span class="text-chrome font-display">Linux builds</span>
-                                </div>
-                                <div class="text-xs text-gray-500">AppImage and .deb for x64 desktops</div>
-                            </div>
-                            <div class="bg-void border border-white/10 p-4">
-                                <div class="flex items-center gap-3 mb-2">
-                                    <i data-lucide="shield" class="w-5 h-5 text-volt"></i>
-                                    <span class="text-chrome font-display">Hardened transcription</span>
-                                </div>
-                                <div class="text-xs text-gray-500">Batch requests run in the main process</div>
-                            </div>
-                            <div class="bg-void border border-white/10 p-4">
-                                <div class="flex items-center gap-3 mb-2">
-                                    <i data-lucide="keyboard" class="w-5 h-5 text-volt"></i>
-                                    <span class="text-chrome font-display">Wayland shortcuts</span>
-                                </div>
-                                <div class="text-xs text-gray-500">Global hotkeys under Wayland</div>
-                            </div>
-                        </div>
-
-                        <div class="flex flex-wrap gap-3">
-                            <span class="px-3 py-1.5 bg-volt/10 border border-volt/30 text-volt text-xs">Linux</span>
-                            <span class="px-3 py-1.5 bg-volt/10 border border-volt/30 text-volt text-xs">AppImage + .deb</span>
-                            <span class="px-3 py-1.5 bg-volt/10 border border-volt/30 text-volt text-xs">Main-process batch transcription</span>
-                            <span class="px-3 py-1.5 bg-volt/10 border border-volt/30 text-volt text-xs">Wayland</span>
-                        </div>
                     </div>
                 </div>
             </article>
 
-            <!-- v3.0.x - Pane System Overhaul -->
+            <!-- v3.0.x - Split panes -->
             <article class="update-card bg-panel border border-white/10 p-8" style="--card-accent: #ccff00;">
                 <div class="flex items-start gap-6">
                     <div class="feature-icon bg-volt/10 border border-volt/30 shrink-0 hidden sm:flex">
@@ -434,45 +359,36 @@
                             <span class="text-gray-500 text-sm">March 2026</span>
                         </div>
 
-                        <h2 class="font-display text-2xl text-chrome mb-3">Split panes that actually work.</h2>
+                        <h2 class="font-display text-2xl text-chrome mb-3">Lets you split, resize, and zoom terminal panes</h2>
 
                         <p class="text-gray-400 mb-6 leading-relaxed">
-                            The terminal layout system was rebuilt from scratch. A binary tree data model replaces the
-                            old fixed grid, letting you split any pane horizontally or vertically, zoom into a single
-                            pane, or snap to presets. A terminal pool keeps your shells alive across layout changes —
-                            custom tab names and scrollback survive preset cycling. The remote control feature is gone;
-                            Claude Code's native <code class="text-volt">/voice</code> mode handles that now.
+                            You can split any pane or choose one of five preset layouts. Your shells, tab names, and scrollback
+                            stay in place when you change the layout. When Claude Code's <code class="text-volt">/voice</code> mode
+                            is on in a pane, AudioBash turns off its own mic button there. Version 3.0.3 removed the phone remote control.
                         </p>
 
-                        <div class="grid sm:grid-cols-3 gap-4 mb-6">
+                        <div class="grid sm:grid-cols-3 gap-4">
                             <div class="bg-void border border-white/10 p-4">
                                 <div class="flex items-center gap-3 mb-2">
                                     <i data-lucide="layout-grid" class="w-5 h-5 text-volt"></i>
-                                    <span class="text-chrome font-display">Binary tree panes</span>
+                                    <span class="text-chrome font-display">Split</span>
                                 </div>
-                                <div class="text-xs text-gray-500">Split, zoom, resize any pane freely</div>
+                                <div class="text-xs text-gray-500"><code>Alt+-</code> splits a pane horizontally. <code>Alt+\</code> splits it vertically.</div>
                             </div>
                             <div class="bg-void border border-white/10 p-4">
                                 <div class="flex items-center gap-3 mb-2">
                                     <i data-lucide="layers" class="w-5 h-5 text-volt"></i>
-                                    <span class="text-chrome font-display">Terminal pool</span>
+                                    <span class="text-chrome font-display">Resize</span>
                                 </div>
-                                <div class="text-xs text-gray-500">Shells persist across layout changes</div>
+                                <div class="text-xs text-gray-500">Drag a divider or press <code>Alt+Shift+Arrow</code>.</div>
                             </div>
                             <div class="bg-void border border-white/10 p-4">
                                 <div class="flex items-center gap-3 mb-2">
-                                    <i data-lucide="signal" class="w-5 h-5 text-volt"></i>
-                                    <span class="text-chrome font-display">Ready handshake</span>
+                                    <i data-lucide="maximize-2" class="w-5 h-5 text-volt"></i>
+                                    <span class="text-chrome font-display">Zoom</span>
                                 </div>
-                                <div class="text-xs text-gray-500">No more empty panes on preset switch</div>
+                                <div class="text-xs text-gray-500"><code>Alt+Z</code> enlarges the focused pane. Press it again to go back.</div>
                             </div>
-                        </div>
-
-                        <div class="flex flex-wrap gap-3">
-                            <span class="px-3 py-1.5 bg-volt/10 border border-volt/30 text-volt text-xs">Pane system</span>
-                            <span class="px-3 py-1.5 bg-volt/10 border border-volt/30 text-volt text-xs">SVG toolbar</span>
-                            <span class="px-3 py-1.5 bg-volt/10 border border-volt/30 text-volt text-xs">Remote removed</span>
-                            <span class="px-3 py-1.5 bg-volt/10 border border-volt/30 text-volt text-xs">Focus highlight</span>
                         </div>
                     </div>
                 </div>
@@ -490,43 +406,13 @@
                             <span class="text-gray-500 text-sm">February 14, 2026</span>
                         </div>
 
-                        <h2 class="font-display text-2xl text-chrome mb-3">31K lines deleted. Signed builds incoming.</h2>
+                        <h2 class="font-display text-2xl text-chrome mb-3">Simplifies phone remote control and prepares for Mac code signing</h2>
 
-                        <p class="text-gray-400 mb-6 leading-relaxed">
-                            Stripped 31,000 lines of tunnel services, React PWA, and voice bridge from the remote
-                            control system. Laid the groundwork for macOS code signing: entitlements plists,
-                            a notarization hook, and hardened runtime config. Set up GitHub Sponsors.
+                        <p class="text-gray-400 leading-relaxed">
+                            The phone remote control now connects directly to your computer over the local network and no longer uses
+                            tunnel services. Version 3.0.3 later removed remote control. This release also prepared the Mac app for
+                            code signing, which started in v3.1.0.
                         </p>
-
-                        <div class="grid sm:grid-cols-3 gap-4 mb-6">
-                            <div class="bg-void border border-white/10 p-4">
-                                <div class="flex items-center gap-3 mb-2">
-                                    <i data-lucide="trash-2" class="w-5 h-5 text-accent"></i>
-                                    <span class="text-chrome font-display">-31K lines</span>
-                                </div>
-                                <div class="text-xs text-gray-500">Tunnel, PWA, voice bridge removed</div>
-                            </div>
-                            <div class="bg-void border border-white/10 p-4">
-                                <div class="flex items-center gap-3 mb-2">
-                                    <i data-lucide="shield-check" class="w-5 h-5 text-accent"></i>
-                                    <span class="text-chrome font-display">Code signing</span>
-                                </div>
-                                <div class="text-xs text-gray-500">Entitlements + notarization ready</div>
-                            </div>
-                            <div class="bg-void border border-white/10 p-4">
-                                <div class="flex items-center gap-3 mb-2">
-                                    <i data-lucide="heart" class="w-5 h-5 text-accent"></i>
-                                    <span class="text-chrome font-display">Sponsors</span>
-                                </div>
-                                <div class="text-xs text-gray-500">GitHub Sponsors + Venmo set up</div>
-                            </div>
-                        </div>
-
-                        <div class="flex flex-wrap gap-3">
-                            <span class="px-3 py-1.5 bg-accent/10 border border-accent/30 text-accent text-xs">Code signing</span>
-                            <span class="px-3 py-1.5 bg-accent/10 border border-accent/30 text-accent text-xs">Notarization</span>
-                            <span class="px-3 py-1.5 bg-accent/10 border border-accent/30 text-accent text-xs">GitHub Sponsors</span>
-                        </div>
                     </div>
                 </div>
             </article>
@@ -543,46 +429,14 @@
                             <span class="text-gray-500 text-sm">February 13, 2026</span>
                         </div>
 
-                        <h2 class="font-display text-2xl text-chrome mb-3">Apple Silicon works. Electron 39.</h2>
+                        <h2 class="font-display text-2xl text-chrome mb-3">Fixes a crash on Apple Silicon Macs</h2>
 
-                        <p class="text-gray-400 mb-6 leading-relaxed">
-                            The app was crashing immediately on M1/M2/M3 Macs because our build process broke the code
-                            signatures on node-pty's native binaries. ARM64 macOS kills unsigned executables on sight.
-                            The fix re-signs everything after packaging. While we were at it, we jumped from Electron 35
-                            to 39, which fixes a GPU lag issue on macOS Tahoe where Electron apps were making
-                            WindowServer eat 50%+ GPU.
+                        <p class="text-gray-400 leading-relaxed">
+                            AudioBash closed as soon as it opened on Apple Silicon Macs (issue #29). Our build process had broken the
+                            code signature on one of the app's files, so macOS stopped the app. The build now signs that file again.
+                            If startup fails, AudioBash now logs the error and still tries to open its window. This release also moves from Electron 35 to
+                            Electron 39, which fixes a GPU slowdown on macOS Tahoe.
                         </p>
-
-                        <div class="grid sm:grid-cols-3 gap-4 mb-6">
-                            <div class="bg-void border border-white/10 p-4">
-                                <div class="flex items-center gap-3 mb-2">
-                                    <i data-lucide="cpu" class="w-5 h-5 text-apple"></i>
-                                    <span class="text-chrome font-display">M1 crash fix</span>
-                                </div>
-                                <div class="text-xs text-gray-500">Re-sign binaries after chmod</div>
-                            </div>
-                            <div class="bg-void border border-white/10 p-4">
-                                <div class="flex items-center gap-3 mb-2">
-                                    <i data-lucide="zap" class="w-5 h-5 text-apple"></i>
-                                    <span class="text-chrome font-display">Electron 39</span>
-                                </div>
-                                <div class="text-xs text-gray-500">Tahoe GPU lag fixed</div>
-                            </div>
-                            <div class="bg-void border border-white/10 p-4">
-                                <div class="flex items-center gap-3 mb-2">
-                                    <i data-lucide="shield-check" class="w-5 h-5 text-apple"></i>
-                                    <span class="text-chrome font-display">Crash-proof startup</span>
-                                </div>
-                                <div class="text-xs text-gray-500">Global error handlers added</div>
-                            </div>
-                        </div>
-
-                        <div class="flex flex-wrap gap-3">
-                            <span class="px-3 py-1.5 bg-apple/10 border border-apple/30 text-apple text-xs">Apple Silicon</span>
-                            <span class="px-3 py-1.5 bg-apple/10 border border-apple/30 text-apple text-xs">Electron 39</span>
-                            <span class="px-3 py-1.5 bg-apple/10 border border-apple/30 text-apple text-xs">Code signing</span>
-                            <span class="px-3 py-1.5 bg-apple/10 border border-apple/30 text-apple text-xs">#29</span>
-                        </div>
                     </div>
                 </div>
             </article>
@@ -599,43 +453,35 @@
                             <span class="text-gray-500 text-sm">January 12, 2026</span>
                         </div>
 
-                        <h2 class="font-display text-2xl text-chrome mb-3">Local Whisper: transcription without API keys</h2>
+                        <h2 class="font-display text-2xl text-chrome mb-3">Adds offline transcription with local Whisper models</h2>
 
                         <p class="text-gray-400 mb-6 leading-relaxed">
-                            No API key? No problem. Download Whisper.cpp models directly from Settings and run transcription
-                            entirely offline. Plus, quick model cycling in the voice overlay and a new console error viewer
-                            for debugging.
+                            You can download a Whisper model from Settings and transcribe speech on your computer without an API key.
+                            This release also fixes ElevenLabs real-time transcription and lets you resize the directory picker.
                         </p>
 
-                        <div class="grid sm:grid-cols-3 gap-4 mb-6">
+                        <div class="grid sm:grid-cols-3 gap-4">
                             <div class="bg-void border border-white/10 p-4">
                                 <div class="flex items-center gap-3 mb-2">
                                     <i data-lucide="hard-drive" class="w-5 h-5 text-ice"></i>
                                     <span class="text-chrome font-display">Local models</span>
                                 </div>
-                                <div class="text-xs text-gray-500">Whisper tiny/base/small with one-click download</div>
+                                <div class="text-xs text-gray-500">Choose the tiny, base, or small Whisper model.</div>
                             </div>
                             <div class="bg-void border border-white/10 p-4">
                                 <div class="flex items-center gap-3 mb-2">
                                     <i data-lucide="refresh-cw" class="w-5 h-5 text-ice"></i>
-                                    <span class="text-chrome font-display">Model cycling</span>
+                                    <span class="text-chrome font-display">Model switching</span>
                                 </div>
-                                <div class="text-xs text-gray-500">Click model name in overlay to switch providers</div>
+                                <div class="text-xs text-gray-500">Click the model name in the voice panel to switch to the next model.</div>
                             </div>
                             <div class="bg-void border border-white/10 p-4">
                                 <div class="flex items-center gap-3 mb-2">
                                     <i data-lucide="bug" class="w-5 h-5 text-ice"></i>
                                     <span class="text-chrome font-display">Error viewer</span>
                                 </div>
-                                <div class="text-xs text-gray-500">Console errors captured in status bar</div>
+                                <div class="text-xs text-gray-500">An icon in the status bar opens a list of app errors.</div>
                             </div>
-                        </div>
-
-                        <div class="flex flex-wrap gap-3">
-                            <span class="px-3 py-1.5 bg-ice/10 border border-ice/30 text-ice text-xs">Offline transcription</span>
-                            <span class="px-3 py-1.5 bg-ice/10 border border-ice/30 text-ice text-xs">Whisper.cpp</span>
-                            <span class="px-3 py-1.5 bg-ice/10 border border-ice/30 text-ice text-xs">ElevenLabs WebSocket fix</span>
-                            <span class="px-3 py-1.5 bg-ice/10 border border-ice/30 text-ice text-xs">Resizable directory picker</span>
                         </div>
                     </div>
                 </div>
@@ -653,24 +499,16 @@
                             <span class="text-gray-500 text-sm">January 12, 2026</span>
                         </div>
 
-                        <h2 class="font-display text-2xl text-chrome mb-3">Voice is back</h2>
+                        <h2 class="font-display text-2xl text-chrome mb-3">Fixes cloud transcription with ElevenLabs, OpenAI, and Anthropic</h2>
 
                         <p class="text-gray-400 mb-6 leading-relaxed">
-                            Turns out, the Content Security Policy was silently blocking all your transcription API calls.
-                            ElevenLabs, OpenAI, Anthropic - all of them. The fix was one line in the CSP header, but finding it
-                            required diving into the browser console during a remote debugging session from my phone.
+                            The app's Content Security Policy blocked requests to these three providers, so transcription failed.
+                            The policy now allows the requests.
                         </p>
 
-                        <div class="bg-void border border-white/10 p-4 mb-6">
-                            <div class="font-mono text-sm text-gray-500 mb-2">// The culprit</div>
+                        <div class="bg-void border border-white/10 p-4">
+                            <div class="font-mono text-sm text-gray-500 mb-2">// Content Security Policy</div>
                             <code class="text-accent text-sm">connect-src 'self' https://api.elevenlabs.io wss://api.elevenlabs.io...</code>
-                        </div>
-
-                        <div class="flex flex-wrap gap-3">
-                            <span class="px-3 py-1.5 bg-ice/10 border border-ice/30 text-ice text-xs">CSP Fix</span>
-                            <span class="px-3 py-1.5 bg-volt/10 border border-volt/30 text-volt text-xs">ElevenLabs</span>
-                            <span class="px-3 py-1.5 bg-volt/10 border border-volt/30 text-volt text-xs">OpenAI</span>
-                            <span class="px-3 py-1.5 bg-volt/10 border border-volt/30 text-volt text-xs">Anthropic</span>
                         </div>
                     </div>
                 </div>
@@ -689,30 +527,12 @@
                             <span class="px-2 py-0.5 bg-ice/20 text-ice text-xs font-mono">FEATURE</span>
                         </div>
 
-                        <h2 class="font-display text-2xl text-chrome mb-3">Real-time transcription</h2>
+                        <h2 class="font-display text-2xl text-chrome mb-3">Adds real-time transcription with ElevenLabs Scribe v2</h2>
 
-                        <p class="text-gray-400 mb-6 leading-relaxed">
-                            ElevenLabs Scribe v2 brought WebSocket streaming, and it changes everything. Instead of waiting
-                            2-3 seconds after you stop talking, your words appear in ~150ms. It feels like the terminal
-                            is reading your mind.
+                        <p class="text-gray-400 leading-relaxed">
+                            Your words appear about 150 ms after you say them. With batch transcription, you wait 2-3 seconds after
+                            you stop talking. AudioBash also detects when you stop speaking and finishes the transcription for you.
                         </p>
-
-                        <div class="grid sm:grid-cols-2 gap-4 mb-6">
-                            <div class="bg-void border border-white/10 p-4">
-                                <div class="text-3xl font-display text-ice mb-1">~150ms</div>
-                                <div class="text-sm text-gray-500">Transcription latency</div>
-                            </div>
-                            <div class="bg-void border border-white/10 p-4">
-                                <div class="text-3xl font-display text-ice mb-1">VAD</div>
-                                <div class="text-sm text-gray-500">Auto-commit on silence</div>
-                            </div>
-                        </div>
-
-                        <div class="flex flex-wrap gap-3">
-                            <span class="px-3 py-1.5 bg-ice/10 border border-ice/30 text-ice text-xs">WebSocket</span>
-                            <span class="px-3 py-1.5 bg-ice/10 border border-ice/30 text-ice text-xs">PCM 16kHz</span>
-                            <span class="px-3 py-1.5 bg-ice/10 border border-ice/30 text-ice text-xs">Voice Activity Detection</span>
-                        </div>
                     </div>
                 </div>
             </article>
@@ -730,31 +550,15 @@
                             <span class="px-2 py-0.5 bg-apple/20 text-apple text-xs font-mono">MAJOR</span>
                         </div>
 
-                        <h2 class="font-display text-2xl text-chrome mb-3">Hello, macOS</h2>
+                        <h2 class="font-display text-2xl text-chrome mb-3">Adds macOS support</h2>
 
                         <p class="text-gray-400 mb-6 leading-relaxed">
-                            AudioBash went cross-platform. Native Apple Silicon builds (M1/M2/M3), Intel support for older Macs,
-                            and automatic shell detection so it opens zsh instead of trying to spawn PowerShell on your Mac.
-                            The stress test suite expanded to 120+ tests to catch platform-specific edge cases.
+                            AudioBash now runs on Apple Silicon and Intel Macs. On a Mac, it starts your default shell, such as zsh.
+                            On Windows, it still starts PowerShell.
                         </p>
 
-                        <div class="grid sm:grid-cols-3 gap-4 mb-6">
-                            <div class="bg-void border border-white/10 p-4 text-center">
-                                <i data-lucide="cpu" class="w-6 h-6 text-apple mx-auto mb-2"></i>
-                                <div class="text-sm text-gray-400">Apple Silicon</div>
-                            </div>
-                            <div class="bg-void border border-white/10 p-4 text-center">
-                                <i data-lucide="monitor" class="w-6 h-6 text-ice mx-auto mb-2"></i>
-                                <div class="text-sm text-gray-400">Windows</div>
-                            </div>
-                            <div class="bg-void border border-white/10 p-4 text-center">
-                                <i data-lucide="check-circle" class="w-6 h-6 text-accent mx-auto mb-2"></i>
-                                <div class="text-sm text-gray-400">120+ tests</div>
-                            </div>
-                        </div>
-
                         <a href="macos.html" class="inline-flex items-center gap-2 text-apple hover:text-chrome transition-colors text-sm">
-                            Read the macOS announcement
+                            Read about AudioBash for macOS
                             <i data-lucide="arrow-right" class="w-4 h-4"></i>
                         </a>
                     </div>
@@ -773,29 +577,22 @@
                             <span class="text-gray-500 text-sm">December 11, 2025</span>
                         </div>
 
-                        <h2 class="font-display text-2xl text-chrome mb-3">Make it yours</h2>
+                        <h2 class="font-display text-2xl text-chrome mb-3">Adds custom instructions, custom vocabulary, and sound alerts</h2>
 
                         <p class="text-gray-400 mb-6 leading-relaxed">
-                            Custom instructions let you tell the AI how to format your commands. Custom vocabulary maps
-                            your weird pronunciations to the right words. Audio chimes when Claude Code needs input.
-                            14 keyboard shortcuts. The whole package.
+                            You can tell the AI how to format your commands and correct words that it often mishears. A sound plays
+                            when Claude Code or another command-line tool waits for your input. AudioBash now has 14 keyboard shortcuts.
                         </p>
 
-                        <div class="grid sm:grid-cols-2 gap-4 mb-6">
+                        <div class="grid sm:grid-cols-2 gap-4">
                             <div class="bg-void border border-white/10 p-4">
                                 <div class="font-mono text-sm text-gray-500 mb-2">// Vocabulary example</div>
                                 <code class="text-accent text-sm">"lawn mow" → "npm"</code>
                             </div>
                             <div class="bg-void border border-white/10 p-4">
-                                <div class="font-mono text-sm text-gray-500 mb-2">// Shortcuts</div>
-                                <code class="text-accent text-sm">Alt+A, Alt+M, Alt+R...</code>
+                                <div class="font-mono text-sm text-gray-500 mb-2">// Send the last transcription again</div>
+                                <code class="text-accent text-sm">Alt+R</code>
                             </div>
-                        </div>
-
-                        <div class="flex flex-wrap gap-3">
-                            <span class="px-3 py-1.5 bg-accent/10 border border-accent/30 text-accent text-xs">Custom instructions</span>
-                            <span class="px-3 py-1.5 bg-accent/10 border border-accent/30 text-accent text-xs">Vocabulary mapping</span>
-                            <span class="px-3 py-1.5 bg-accent/10 border border-accent/30 text-accent text-xs">Audio chimes</span>
                         </div>
                     </div>
                 </div>
@@ -805,7 +602,7 @@
 
         <!-- FOOTER CTA -->
         <div class="mt-16 text-center">
-            <p class="text-gray-500 mb-6">Want the full technical changelog?</p>
+            <p class="text-gray-500 mb-6">The release notes have more detail and download links.</p>
             <a href="releases.html" class="inline-flex items-center gap-2 px-6 py-3 border border-white/20 text-chrome hover:border-accent hover:text-accent transition-colors font-display">
                 <i data-lucide="file-text" class="w-4 h-4"></i>
                 View release notes

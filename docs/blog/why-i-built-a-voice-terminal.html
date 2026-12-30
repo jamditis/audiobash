@@ -3,25 +3,25 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Why I built a voice-controlled terminal // AUDIOBASH BLOG</title>
-    <meta name="description" content="I don't memorize bash commands. I talk to LLMs in plain English. So I built a terminal that lets me do that with my voice.">
+    <title>I built a voice terminal because typing prompts was slow // AUDIOBASH BLOG</title>
+    <meta name="description" content="I spent most of my day typing long requests to Claude Code. Here's how I built AudioBash and what I changed in its first five days.">
 
     <!-- Open Graph -->
-    <meta property="og:title" content="Why I built a voice-controlled terminal - AudioBash Blog">
-    <meta property="og:description" content="I don't memorize bash commands. I talk to LLMs in plain English. So I built a terminal that lets me do that with my voice.">
+    <meta property="og:title" content="I built a voice terminal because typing prompts was slow">
+    <meta property="og:description" content="I spent most of my day typing long requests to Claude Code. Here's how I built AudioBash and what I changed in its first five days.">
     <meta property="og:type" content="article">
     <meta property="og:url" content="https://audiobash.app/blog/why-i-built-a-voice-terminal.html">
     <meta property="og:image" content="https://audiobash.app/og-image.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="Why AudioBash was built">
+    <meta property="og:image:alt" content="Article about why Joe Amditis built AudioBash">
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Why I built a voice-controlled terminal">
-    <meta name="twitter:description" content="I built a terminal that accepts plain-English voice commands instead of memorized shell commands.">
+    <meta name="twitter:title" content="I built a voice terminal because typing prompts was slow">
+    <meta name="twitter:description" content="I spent most of my day typing long requests to Claude Code. Here's how I built AudioBash and what I changed in its first five days.">
     <meta name="twitter:image" content="https://audiobash.app/og-image.png">
-    <meta name="twitter:image:alt" content="Why AudioBash was built">
+    <meta name="twitter:image:alt" content="Article about why Joe Amditis built AudioBash">
 
     <!-- Favicon -->
     <link rel="icon" type="image/svg+xml" href="../favicon.svg">
@@ -232,8 +232,8 @@
                     <span>/</span>
                     <span>December 15, 2025</span>
                 </div>
-                <h1 class="font-display text-4xl md:text-5xl text-chrome mb-6">Why I built a voice-controlled terminal</h1>
-                <p class="text-xl text-gray-400 border-l-2 border-accent pl-4">I don't memorize bash commands. I talk to LLMs in plain English. So I built a terminal that lets me do that with my voice.</p>
+                <h1 class="font-display text-4xl md:text-5xl text-chrome mb-6">I built a voice terminal because typing prompts was slow</h1>
+                <p class="text-xl text-gray-400 border-l-2 border-accent pl-4">I spent most of my day typing long requests to Claude Code. Here's how I built AudioBash and what I changed in its first five days.</p>
 
                 <div class="flex items-center gap-4 mt-6 pt-6 border-t border-white/10">
                     <div class="flex items-center gap-2">
@@ -242,118 +242,38 @@
                     </div>
                     <div class="flex items-center gap-2 text-sm text-gray-500">
                         <i data-lucide="clock" class="w-4 h-4"></i>
-                        <span>7 min read</span>
+                        <span>3 min read</span>
                     </div>
                 </div>
             </header>
 
             <!-- Article Content -->
             <div class="prose-void">
-
-                <p>I should start with a confession: I'm not a developer. Not in the traditional sense, anyway. I don't have a CS degree. I can't write a sorting algorithm from memory. If you asked me to <code>grep</code> something a year ago, I'd have stared at you.</p>
-
-                <p>What I am is a journalist and media researcher who got interested in AI tools, started using Claude Code in the terminal, and gradually realized I was spending most of my day talking to an LLM through a command line interface.</p>
-
-                <p>And I was doing it by typing. Slowly. With lots of typos.</p>
-
-                <h2>The actual problem</h2>
-
-                <p>Here's what my workflow looked like before AudioBash:</p>
-
-                <ol>
-                    <li>Open a terminal</li>
-                    <li>Run <code>claude</code> to start Claude Code</li>
-                    <li>Type out a long request in plain English</li>
-                    <li>Wait for the response</li>
-                    <li>Type another long request</li>
-                    <li>Repeat for hours</li>
-                </ol>
-
-                <p>I wasn't running <code>ls -la</code> or <code>find . -name "*.tsx"</code>. I was writing things like "can you look at the settings component and figure out why the API key field isn't saving when I close the panel." Full sentences. Paragraphs, sometimes.</p>
-
-                <p>I can say that out loud in about four seconds. Typing it takes thirty.</p>
-
-                <p>There were voice dictation tools out there. macOS has built-in dictation. There are apps like Wispr and Talon. But none of them did what I wanted, which was: press a button, talk, and have the words appear directly in my terminal session. No clipboard. No copy-paste. No switching windows.</p>
-
-                <h2>So I built one</h2>
-
-                <p>AudioBash started on December 10, 2025, as a weekend project. The idea was simple: an Electron app with an embedded terminal, a microphone button, and a transcription service. You press a hotkey, talk, and your words get written into the terminal as if you'd typed them.</p>
-
-                <p>The first version did exactly that and nothing else. One terminal. One microphone button. Gemini for transcription. It worked.</p>
-
-                <p>Then I kept using it and kept finding things that didn't work well enough.</p>
-
-                <h2>The agent mode gap</h2>
-
-                <p>Here's the thing about using an LLM in the terminal: most of the time, you're not giving it bash commands. You're giving it instructions in English. "Look at this file." "Fix the bug in the login flow." "Run the tests and tell me what broke."</p>
-
-                <p>But sometimes the transcription service would hear me say "list the files in this directory" and transcribe it literally: <code>list the files in this directory</code>. Which isn't a command. The shell doesn't know what to do with that.</p>
-
-                <p>What I needed was an agent mode &mdash; a way for the transcription to understand context. If Claude Code is running in the terminal, just send my words as-is, because Claude understands English. But if I'm at a raw shell prompt, I might actually need the transcription service to figure out that "list the files in this directory" means <code>ls -la</code>.</p>
-
-                <p>So I built two modes:</p>
-
+                <p>I'm a journalist and media researcher, and I don't have a computer science degree. If you'd asked me to <code>grep</code> something a year ago, I'd have stared at you. Then I got interested in AI tools and started using Claude Code in the terminal. Before long I was spending most of my day typing requests to it in plain English.</p>
+                <p>The requests were long. A typical one was "can you look at the settings component and figure out why the API key field isn't saving when I close the panel." I can say that in about four seconds. Typing it takes me thirty, with lots of typos.</p>
+                <p>macOS has dictation built in, and there are apps like Wispr and Talon. None of them did what I wanted, which was to press a key, talk, and have the words appear in my terminal without copying, pasting, or switching windows.</p>
+                <h2>The first version</h2>
+                <p>I committed the first version of AudioBash late on December 10, 2025. It's an Electron app with a terminal inside it. I press Alt+S and talk, and my words go into the terminal as if I'd typed them. It had two modes from the start:</p>
                 <ul>
-                    <li><strong>Raw mode</strong> &mdash; transcribes exactly what you say, sends it straight to the terminal. Use this when you're talking to Claude Code, Gemini CLI, or any LLM.</li>
-                    <li><strong>Agent mode</strong> &mdash; sends your speech plus context (current directory, recent terminal output) to an LLM, which decides whether to pass it through as English or translate it into an actual shell command.</li>
+                    <li><strong>Raw mode</strong> types exactly what I say. I use it when Claude Code or Gemini CLI is running, because they understand English.</li>
+                    <li><strong>Agent mode</strong> turns what I say into a shell command. I use it at a normal prompt, where the shell can't do anything with "list the files in this directory" but can run <code>ls -la</code>.</li>
                 </ul>
-
-                <p>Agent mode is for people like me. People who know what they want to do but don't have the command memorized. I can say "find all the TypeScript files that import React" and agent mode turns that into the right <code>grep</code> or <code>find</code> command. I don't have to know the flags. I don't have to look it up.</p>
-
-                <div class="insight-box">
-                    <p class="text-chrome mb-0">Most voice coding tools assume you know the commands and just want to say them faster. AudioBash assumes you might not know the commands at all, and that's fine. You're still a developer if your primary language is English and your compiler is an LLM.</p>
-                </div>
-
-                <h2>Who this is for</h2>
-
-                <p>If you're a senior backend engineer who thinks in bash and types 120 WPM, you probably don't need this. You're already fast.</p>
-
-                <p>AudioBash is for a different kind of developer. The kind that's growing fast right now:</p>
-
+                <p>I use agent mode when I know what I want to do but don't have the command memorized. I can say "find all the TypeScript files that import React" and get the right <code>grep</code> or <code>find</code> command without looking up the flags.</p>
+                <h2>What I changed in five days</h2>
+                <p>I used AudioBash all day and fixed whatever annoyed me. I'd describe the problem to Claude Code, talk through a solution, and release a new version. That came to seven releases by December 15:</p>
                 <ul>
-                    <li>People who build with AI assistants (Claude Code, Gemini CLI, Copilot) and spend most of their time writing natural language prompts</li>
-                    <li>People who came to coding through a non-traditional path and don't have years of shell muscle memory</li>
-                    <li>People who think faster than they type</li>
-                    <li>People who want to keep their hands on the keyboard but use their voice for the long instructions</li>
+                    <li>In v1.0.2, agent mode started to use my current folder, recent terminal output, and last errors. The same release waits 50 milliseconds before it presses Enter, because interactive programs weren't handling the input correctly.</li>
+                    <li>Version 1.0.3 fixed a tray icon that didn't show up in the installed app.</li>
+                    <li>Version 1.0.4 added split view, so I can keep Claude Code in one pane and a dev server in another.</li>
+                    <li>Version 1.1.0 added a custom vocabulary, so "next js" comes out as "Next.js". It also plays a sound when a tool needs my input, so I can look away from the screen.</li>
+                    <li>Version 1.2.0 added a preview pane that shows a localhost page without a separate browser.</li>
                 </ul>
-
-                <p>There's a name for this style of development now: vibe coding. Andrej Karpathy coined it. The idea is that you describe what you want in natural language and let AI handle the implementation. Whether or not you like the term, the practice is real and growing. A huge number of people are building software by talking to LLMs, and most of them are doing it by typing into a chat window or a terminal.</p>
-
-                <p>Talking is faster.</p>
-
-                <h2>What happened next</h2>
-
-                <p>Within the first week, AudioBash went from a single terminal with a mic button to something I was using all day:</p>
-
-                <ul>
-                    <li>Split view so I could have Claude Code in one pane and a running dev server in another</li>
-                    <li>Custom vocabulary mapping (so "next js" transcribes as "Next.js" instead of "next JS")</li>
-                    <li>CLI notification chimes that play a sound when a tool needs my input, so I can look away from the screen</li>
-                    <li>A preview pane for seeing localhost output without switching to a browser</li>
-                </ul>
-
-                <p>Every feature came from the same place: something annoyed me during my own workflow, so I fixed it. I'd describe the problem to Claude Code, talk through the solution, and ship a new version. Sometimes two or three versions in a day.</p>
-
-                <p>Five days in, I'd shipped seven releases.</p>
-
-                <h2>The part where I admit I don't know what I'm doing</h2>
-
-                <p>I want to be honest about something. I'm building this app with Claude Code. The AI writes most of the code. I describe what I want, review what it produces, test it, and ship it. I understand the architecture at a high level. I can read the code and follow what it's doing. But I'm not sitting here writing React components from scratch.</p>
-
-                <p>Some people would say that means I'm not a "real" developer. I don't care about that argument. The app works. It solves a problem I have. Other people might find it useful too. The code is open source &mdash; anyone can look at it, improve it, or tell me I'm doing it wrong.</p>
-
-                <p>What I do bring is a clear sense of what the tool should do, because I'm the target user. I'm not building for an imagined persona. I'm building for me, right now, every day.</p>
-
-                <h2>What's next</h2>
-
-                <p>I'm working on macOS support (I switch between a Windows desktop and a MacBook). After that, I want to get the pane system right &mdash; tmux-style splits where each terminal can have its own voice routing.</p>
-
-                <p>The code is at <a href="https://github.com/jamditis/audiobash">github.com/jamditis/audiobash</a>. If you use Claude Code or Gemini CLI and you're tired of typing long prompts, give it a shot. Press Alt+S, talk, and see what happens.</p>
-
-                <div class="insight-box">
-                    <p class="text-chrome mb-0">The best dev tool is the one that matches how you already work. If you think in English and talk to LLMs all day, your input method should support that.</p>
-                </div>
-
+                <h2>How I work on it</h2>
+                <p>Claude Code writes most of the code. I describe what I want, review what it produces, test it, and ship it. I understand the architecture at a high level, and I can read the code and follow what it's doing. I don't write the React components myself.</p>
+                <p>The code is open source, so anyone can look at it, improve it, or tell me I'm doing it wrong.</p>
+                <h2>What I'm working on now</h2>
+                <p>macOS support is next, because I switch between a Windows desktop and a MacBook. After that I want tmux-style split panes where each terminal can have its own voice routing.</p>
+                <p>The code is at <a href="https://github.com/jamditis/audiobash">github.com/jamditis/audiobash</a>. If you're tired of typing long prompts into Claude Code or Gemini CLI, give it a shot.</p>
             </div>
 
             <!-- Article Footer -->
