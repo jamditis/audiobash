@@ -265,9 +265,9 @@ open "AudioBash.app"</code></pre>
 osascript -e 'tell application "System Events" to tell process "AudioBash" to set size of window 1 to {2500, 1600}'</code></pre>
                 <p>My test script does the same and checks that AudioBash is still running afterward.</p>
                 <h2>Force-quitting</h2>
-                <p>This is the test that caught me. After I stopped AudioBash with <code>pkill -9</code>, it wouldn't open again, and it didn't show an error.</p>
-                <p>Electron keeps lock files whose names start with <code>Singleton</code> in <code>~/Library/Application Support/audiobash/</code>. They were still there after the force quit, so the new copy assumed that another one was running and closed itself.</p>
-                <p>Electron is supposed to notice an old lock and recover. The script also force-quits the app and checks that it opens again. If you ever get stuck there, delete the <code>Singleton</code> files in that folder.</p>
+                <p>I stopped AudioBash with <code>pkill -9</code>, which gives it no time to clean up, and opened it again.</p>
+                <p>Electron keeps lock files whose names start with <code>Singleton</code> in <code>~/Library/Application Support/audiobash/</code>. They can stay there after a force quit. If the new copy thinks that another one is still running, it closes itself without an error.</p>
+                <p>The script force-quits the app and checks that it opens again. If AudioBash ever stops opening after a force quit, delete the <code>Singleton</code> files in that folder.</p>
                 <h2>The script</h2>
                 <p>I put the tests in <a href="https://github.com/jamditis/audiobash/blob/master/scripts/user-test.sh">scripts/user-test.sh</a>. This is the paste test:</p>
 <pre><code>python3 -c "print('X' * 50000)" | pbcopy

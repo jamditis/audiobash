@@ -175,7 +175,7 @@
             margin: 2rem 0;
         }
         .insight-box::before {
-            content: "INSIGHT";
+            content: "UPDATE";
             display: block;
             font-family: 'Share Tech Mono', monospace;
             font-size: 0.75rem;
@@ -267,7 +267,7 @@ codesign --force --sign - spawn-helper</code></pre>
                 <p>The next day, I found that downloaded copies still didn't open reliably on Apple Silicon. macOS puts a quarantine flag on an app that you download and checks it more strictly than one you built yourself. I'd tested a copy that I built on my own Mac, so I hadn't seen the problem.</p>
                 <p>AudioBash needs a Developer ID certificate, and Apple has to notarize it. I've enrolled in the Apple Developer Program, which costs $99 a year, and I reopened the issue until the certificate comes through. For now, building from source is the most reliable way to run AudioBash on an Apple Silicon Mac.</p>
                 <div class="insight-box">
-                    <p class="text-chrome mb-0">Update: AudioBash v3.1.0, released March 11, 2026, was the first version signed with the certificate. Version 3.3.0, released June 8, 2026, was the first that Apple notarized.</p>
+                    <p class="text-chrome mb-0">AudioBash v3.1.0, released March 11, 2026, was the first version signed with the certificate. Version 3.3.0, released June 8, 2026, was the first that Apple notarized.</p>
                 </div>
                 <p>If AudioBash crashes on your computer, please <a href="https://github.com/jamditis/audiobash/issues">file an issue</a>.</p>
             </div>

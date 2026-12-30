@@ -255,7 +255,7 @@
                 <h2>Why I still use AudioBash</h2>
                 <p><code>/voice</code> works inside a Claude Code session. I usually have at least two terminals open, with Claude Code in one and a dev server or test runner in the other. I also use Gemini CLI, and PowerShell for quick file operations. In AudioBash, I press Alt+S and talk, and my words go to whichever terminal has focus.</p>
                 <p>Agent mode is the feature that matters most to me. At a shell prompt, I often know what I want but don't know the command. If I say "Find all the test files that import vitest," agent mode writes <code>grep -rl "import.*vitest" tests/</code>.</p>
-                <p>AudioBash also works offline with local Whisper. I've used it on flights. Transcription on a laptop CPU takes a few seconds, but it works.</p>
+                <p>I can also use AudioBash with local Whisper. Transcription on a laptop CPU takes a few seconds, but it works without an internet connection.</p>
                 <h2>What I changed in v3.0</h2>
                 <p>I wanted to run both without two programs using the microphone at once. AudioBash v3.0, which I released today, reads the output of each terminal and looks for messages such as "voice mode activated" and "exiting voice mode." While <code>/voice</code> is on in the pane you're using:</p>
                 <ul>
