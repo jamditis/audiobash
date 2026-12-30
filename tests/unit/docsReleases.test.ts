@@ -115,9 +115,9 @@ describe('docs/releases.html version freezing', () => {
   it('keeps the release-specific macOS badge static', () => {
     const macosHtml = readFileSync(join(__dirname, '..', '..', 'docs', 'macos.html'), 'utf8');
 
-    expect(macosHtml).toContain('<span>v3.4.0</span> — supported Electron and process stability');
+    expect(macosHtml).toContain('<span>v3.4.2</span>: choose your default shell');
     expect(macosHtml).not.toContain(
-      'data-version="v{version}">v3.4.0</span> — supported Electron and process stability',
+      'data-version="v{version}">v3.4.2</span>: choose your default shell',
     );
   });
 

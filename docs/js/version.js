@@ -4,7 +4,7 @@
  */
 
 const AUDIOBASH_VERSION = '3.4.2';
-const AUDIOBASH_MAC_VERSION = '3.4.0';
+const AUDIOBASH_MAC_VERSION = '3.4.2';
 
 // Auto-populate version strings on page load
 document.addEventListener('DOMContentLoaded', () => {
@@ -25,8 +25,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const urls = {
             'windows': `${baseUrl}/v${AUDIOBASH_VERSION}/AudioBash.Setup.3.4.2.exe`,
-            'mac-arm64': `${baseUrl}/v${AUDIOBASH_MAC_VERSION}/AudioBash-3.4.0-arm64.dmg`,
-            'mac-intel': `${baseUrl}/v${AUDIOBASH_MAC_VERSION}/AudioBash-3.4.0-x64.dmg`,
+            'mac-arm64': `${baseUrl}/v${AUDIOBASH_MAC_VERSION}/AudioBash-3.4.2-arm64.dmg`,
+            'mac-intel': `${baseUrl}/v${AUDIOBASH_MAC_VERSION}/AudioBash-3.4.2-x64.dmg`,
             'linux-appimage': `${baseUrl}/v${AUDIOBASH_VERSION}/AudioBash-3.4.2.AppImage`,
             'linux-deb': `${baseUrl}/v${AUDIOBASH_VERSION}/AudioBash-3.4.2.deb`
         };
