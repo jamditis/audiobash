@@ -51,6 +51,14 @@ const Terminal: React.FC<TerminalProps> = ({
     });
   }, []);
 
+  const fitTerminal = useCallback(() => {
+    const xterm = xtermRef.current;
+    const fitAddon = fitAddonRef.current;
+    if (!terminalRef.current?.isConnected || !xterm || !fitAddon) return;
+    fitAddon.fit();
+    window.electron?.resizeTerminal(tabId, xterm.cols, xterm.rows);
+  }, [tabId]);
+
   useLayoutEffect(() => {
     latestThemeRef.current = theme;
     latestFontSizeRef.current = fontSize;
@@ -74,15 +82,11 @@ const Terminal: React.FC<TerminalProps> = ({
 
     // Wait for container to have dimensions before initializing xterm
     const initTerminal = () => {
-      if (disposed) return;
+      if (disposed || xterm || !container.isConnected) return;
 
       const rect = container.getBoundingClientRect();
-      if (rect.width === 0 || rect.height === 0) {
-        // Container not ready, retry
-        log.debug('Container not ready, retrying initialization', { tabId });
-        requestAnimationFrame(initTerminal);
-        return;
-      }
+      if (rect.width === 0 || rect.height === 0) return;
+      initialSizeObserver.disconnect();
 
       log.info('Initializing terminal', { tabId, width: rect.width, height: rect.height });
 
@@ -111,10 +115,8 @@ const Terminal: React.FC<TerminalProps> = ({
 
         // Handle resize
         resizeHandler = () => {
-          if (!fitAddon || !xterm) return;
           try {
-            fitAddon.fit();
-            window.electron?.resizeTerminal(tabId, xterm.cols, xterm.rows);
+            fitTerminal();
           } catch (err) {
             log.warn('Terminal resize error', { tabId }, err);
           }
@@ -152,8 +154,7 @@ const Terminal: React.FC<TerminalProps> = ({
         setTimeout(() => {
           if (!fitAddon || !xterm || disposed) return;
           try {
-            fitAddon.fit();
-            window.electron?.resizeTerminal(tabId, xterm.cols, xterm.rows);
+            fitTerminal();
             if (document.activeElement === container) focusXterm();
             log.info('Terminal initialized successfully', {
               tabId,
@@ -173,11 +174,14 @@ const Terminal: React.FC<TerminalProps> = ({
       }
     };
 
-    // Start initialization
+    // Hidden tabs can wait for their first visible size.
+    const initialSizeObserver = new ResizeObserver(initTerminal);
+    initialSizeObserver.observe(container);
     requestAnimationFrame(initTerminal);
 
     return () => {
       disposed = true;
+      initialSizeObserver.disconnect();
       log.debug('Cleaning up terminal', { tabId });
       if (resizeHandler) {
         window.removeEventListener('resize', resizeHandler);
@@ -191,23 +195,20 @@ const Terminal: React.FC<TerminalProps> = ({
       fitAddonRef.current = null;
       log.debug('Terminal cleanup complete', { tabId });
     };
-  }, [tabId, focusXterm]);
+  }, [tabId, fitTerminal, focusXterm]);
 
   // Re-fit when tab becomes active
   useEffect(() => {
     if (isActive && fitAddonRef.current && xtermRef.current) {
       setTimeout(() => {
         try {
-          fitAddonRef.current?.fit();
-          if (xtermRef.current) {
-            window.electron?.resizeTerminal(tabId, xtermRef.current.cols, xtermRef.current.rows);
-          }
+          fitTerminal();
         } catch {
           // Ignore fit errors
         }
       }, 50);
     }
-  }, [isActive, tabId]);
+  }, [isActive, fitTerminal]);
 
   // Update terminal theme when theme changes
   useEffect(() => {
@@ -230,15 +231,12 @@ const Terminal: React.FC<TerminalProps> = ({
     if (xtermRef.current && fontSize) {
       xtermRef.current.options.fontSize = fontSize;
       try {
-        fitAddonRef.current?.fit();
-        if (xtermRef.current) {
-          window.electron?.resizeTerminal(tabId, xtermRef.current.cols, xtermRef.current.rows);
-        }
+        fitTerminal();
       } catch {
         // ignore fit errors during font size change
       }
     }
-  }, [fontSize, tabId]);
+  }, [fontSize, fitTerminal]);
 
   // ResizeObserver for split view pane resizing
   useEffect(() => {
@@ -256,8 +254,7 @@ const Terminal: React.FC<TerminalProps> = ({
             const rect = container.getBoundingClientRect();
             // Only fit if container has valid dimensions
             if (rect.width > 50 && rect.height > 50) {
-              fitAddonRef.current.fit();
-              window.electron?.resizeTerminal(tabId, xtermRef.current.cols, xtermRef.current.rows);
+              fitTerminal();
             }
           } catch (err) {
             log.warn('Terminal fit failed during resize', { tabId }, err);
@@ -271,12 +268,16 @@ const Terminal: React.FC<TerminalProps> = ({
       if (resizeTimeout) clearTimeout(resizeTimeout);
       resizeObserver.disconnect();
     };
-  }, [tabId]);
+  }, [tabId, fitTerminal]);
 
   // Focus terminal when clicked (also notify parent in split view)
   const handleClick = () => {
-    if (!terminalRef.current?.contains(document.activeElement)) terminalRef.current?.focus();
-    onFocus?.();
+    const container = terminalRef.current;
+    if (container && !container.contains(document.activeElement)) {
+      container.focus();
+    } else {
+      onFocus?.();
+    }
   };
 
   return (
@@ -285,6 +286,7 @@ const Terminal: React.FC<TerminalProps> = ({
         isFocused ? `ring-1 ${isRecording ? 'ring-accent' : 'ring-acid/60'}` : ''
       }`}
       style={{ display: shouldShow ? 'block' : 'none' }}
+      onMouseDown={onFocus}
       onClick={handleClick}
     >
       <div
@@ -294,6 +296,7 @@ const Terminal: React.FC<TerminalProps> = ({
         data-terminal-input={tabId}
         onFocus={(event) => {
           if (event.target === event.currentTarget) focusXterm();
+          onFocus?.();
         }}
       />
       {/* Subtle CRT scanline effect overlay (toggleable) */}

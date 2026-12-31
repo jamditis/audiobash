@@ -7,8 +7,10 @@ import React, {
   forwardRef,
   useImperativeHandle,
 } from 'react';
+import { createPortal } from 'react-dom';
 import PaneNodeComponent from './PaneNode';
 import PaneToolbar from './PaneToolbar';
+import Terminal from './Terminal';
 import {
   PaneNode,
   PaneLeaf,
@@ -44,10 +46,11 @@ export interface PaneManagerHandle {
 
 interface PaneManagerProps {
   initialTerminalId: string;
+  terminalIds: string[];
   isRecording: boolean;
   cliNotificationsEnabled: boolean;
   fontSize: number;
-  onCreateTerminal: () => Promise<string>;
+  onCreateTerminal: () => Promise<string | undefined>;
   onCloseTerminal: (tabId: string) => void;
   onFocusTerminal: (tabId: string) => void;
 }
@@ -60,10 +63,30 @@ const PRESET_CYCLE: PresetName[] = [
   'main-sidebar',
 ];
 
+function TerminalSurface({
+  slot,
+  ...props
+}: React.ComponentProps<typeof Terminal> & { slot?: HTMLDivElement }) {
+  const [host] = useState(() => {
+    const element = document.createElement('div');
+    element.className = 'h-full w-full';
+    return element;
+  });
+
+  useLayoutEffect(() => {
+    slot?.appendChild(host);
+    return () => host.remove();
+  }, [host, slot]);
+
+  // Keep the portal container stable when the pane tree moves or hides this terminal.
+  return createPortal(<Terminal {...props} />, host);
+}
+
 const PaneManager = forwardRef<PaneManagerHandle, PaneManagerProps>(
   (
     {
       initialTerminalId,
+      terminalIds,
       isRecording,
       cliNotificationsEnabled,
       fontSize,
@@ -78,15 +101,21 @@ const PaneManager = forwardRef<PaneManagerHandle, PaneManagerProps>(
     const [isZoomed, setIsZoomed] = useState(false);
     const paneAreaRef = useRef<HTMLDivElement>(null);
     const [presetIndex, setPresetIndex] = useState(0);
+    const [terminalSlots, setTerminalSlots] = useState(new Map<string, HTMLDivElement>());
     const activityStates = usePaneActivity();
     const [paneColors, setPaneColors] = useState<Map<string, PaneColorName>>(() =>
       loadPaneColors(),
     );
 
-    // Pool of all terminal IDs managed by panes — superset of current pane leaves.
-    // Preset switching draws from this pool instead of creating/destroying terminals,
-    // which preserves custom tab names and terminal content.
-    const terminalPoolRef = useRef<string[]>([initialTerminalId]);
+    const registerTerminalSlot = useCallback((terminalId: string, slot: HTMLDivElement | null) => {
+      setTerminalSlots((current) => {
+        if (slot === (current.get(terminalId) ?? null)) return current;
+        const next = new Map(current);
+        if (slot) next.set(terminalId, slot);
+        else next.delete(terminalId);
+        return next;
+      });
+    }, []);
 
     const focusTerminalInput = useCallback((terminalId: string) => {
       const activeElement = document.activeElement;
@@ -125,7 +154,7 @@ const PaneManager = forwardRef<PaneManagerHandle, PaneManagerProps>(
         if (!focusedPaneId) return;
         if (flattenLeaves(paneRoot).length >= 4) return;
         const newTabId = await onCreateTerminal();
-        terminalPoolRef.current.push(newTabId);
+        if (!newTabId) return;
         setPaneRoot((prev) => splitPane(prev, focusedPaneId, direction, newTabId));
       },
       [focusedPaneId, paneRoot, onCreateTerminal],
@@ -133,8 +162,7 @@ const PaneManager = forwardRef<PaneManagerHandle, PaneManagerProps>(
 
     const closePaneByTerminalId = useCallback(
       (terminalId: string) => {
-        const remaining = terminalPoolRef.current.filter((id) => id !== terminalId);
-        terminalPoolRef.current = remaining;
+        const remaining = terminalIds.filter((id) => id !== terminalId);
         const leaf = flattenLeaves(paneRoot).find((pane) => pane.terminalId === terminalId);
         if (!leaf) return;
 
@@ -143,7 +171,7 @@ const PaneManager = forwardRef<PaneManagerHandle, PaneManagerProps>(
         else if (remaining.length) setPaneRoot(createLeaf(remaining[0]));
         if (focusedPaneId === leaf.id) setIsZoomed(false);
       },
-      [paneRoot, focusedPaneId],
+      [paneRoot, focusedPaneId, terminalIds],
     );
 
     const closeCurrentPane = useCallback(() => {
@@ -182,22 +210,20 @@ const PaneManager = forwardRef<PaneManagerHandle, PaneManagerProps>(
     const handlePreset = useCallback(
       async (preset: PresetName) => {
         const neededCount = preset === 'single' ? 1 : preset === 'grid-2x2' ? 4 : 2;
-        const pool = terminalPoolRef.current;
+        const layoutIds = terminalIds.slice(0, neededCount);
 
         // Reuse from pool first — only create new terminals if pool is too small.
         // This preserves custom tab names and terminal content across preset switches.
-        while (pool.length < neededCount) {
+        while (layoutIds.length < neededCount) {
           const newTabId = await onCreateTerminal();
-          pool.push(newTabId);
+          if (!newTabId) return;
+          layoutIds.push(newTabId);
         }
-
-        // Use first N from pool for the layout
-        const layoutIds = pool.slice(0, neededCount);
 
         setPaneRoot(applyPreset(preset, layoutIds));
         setIsZoomed(false);
       },
-      [onCreateTerminal],
+      [onCreateTerminal, terminalIds],
     );
 
     const toggleZoom = useCallback(() => {
@@ -303,8 +329,24 @@ const PaneManager = forwardRef<PaneManagerHandle, PaneManagerProps>(
         focusNext: () => focusRelative(1),
         focusPrev: () => focusRelative(-1),
         focusByTerminalId: (terminalId) => {
-          const leaf = flattenLeaves(paneRoot).find((pane) => pane.terminalId === terminalId);
-          if (leaf) selectPane(leaf);
+          const leaves = flattenLeaves(paneRoot);
+          const leaf = leaves.find((pane) => pane.terminalId === terminalId);
+          if (leaf) {
+            selectPane(leaf);
+            return;
+          }
+
+          const selected = leaves.find((pane) => pane.id === focusedPaneId) ?? leaves[0];
+          function showTerminal(node: PaneNode): PaneNode {
+            if (node.type === 'leaf') {
+              return node.id === selected.id ? { ...node, terminalId } : node;
+            }
+            return {
+              ...node,
+              children: [showTerminal(node.children[0]), showTerminal(node.children[1])],
+            };
+          }
+          setPaneRoot((current) => showTerminal(current));
         },
         resizeByDirection,
       }),
@@ -315,6 +357,7 @@ const PaneManager = forwardRef<PaneManagerHandle, PaneManagerProps>(
         toggleZoom,
         cyclePreset,
         focusRelative,
+        focusedPaneId,
         selectPane,
         paneRoot,
         resizeByDirection,
@@ -328,7 +371,7 @@ const PaneManager = forwardRef<PaneManagerHandle, PaneManagerProps>(
     const renderNode = isZoomed && focusedLeaf ? focusedLeaf : paneRoot;
     useLayoutEffect(() => {
       if (focusedTerminalId) focusTerminalInput(focusedTerminalId);
-    }, [focusTerminalInput, focusedTerminalId, paneRoot, isZoomed]);
+    }, [focusTerminalInput, focusedTerminalId, paneRoot, isZoomed, terminalSlots]);
 
     useEffect(() => {
       if (focusedTerminalId) onFocusTerminal(focusedTerminalId);
@@ -358,18 +401,30 @@ const PaneManager = forwardRef<PaneManagerHandle, PaneManagerProps>(
           )}
           <PaneNodeComponent
             node={renderNode}
-            focusedId={focusedPaneId}
-            zoomedId={isZoomed ? focusedPaneId : null}
-            isRecording={isRecording}
-            cliNotificationsEnabled={cliNotificationsEnabled}
-            fontSize={fontSize}
             activityStates={activityStates}
             paneColors={paneColors}
             onFocus={setFocusedPaneId}
+            onTerminalSlot={registerTerminalSlot}
             onResize={handleResize}
             onEqualize={handleEqualize}
           />
         </div>
+        {terminalIds.map((terminalId) => (
+          <TerminalSurface
+            key={terminalId}
+            slot={terminalSlots.get(terminalId)}
+            tabId={terminalId}
+            isActive={terminalSlots.has(terminalId)}
+            isFocused={terminalId === focusedTerminalId}
+            isRecording={isRecording && terminalId === focusedTerminalId}
+            cliNotificationsEnabled={cliNotificationsEnabled}
+            fontSize={fontSize}
+            onFocus={() => {
+              const leaf = flattenLeaves(paneRoot).find((pane) => pane.terminalId === terminalId);
+              if (leaf) selectPane(leaf);
+            }}
+          />
+        ))}
       </div>
     );
   },

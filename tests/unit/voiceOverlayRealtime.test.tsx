@@ -283,14 +283,14 @@ describe('voice overlay real-time setup', () => {
         const visibleTerminal = container.querySelector('[data-terminal-input="tab-1"]');
         reportVoiceMode('tab-2', false);
         switchTab(1);
-        expect(visibleTerminal).toHaveFocus();
-        expect(container.querySelector('[data-terminal-input="tab-2"]')).toBeNull();
+        expect(container.querySelector('[data-terminal-input="tab-2"]')).toHaveFocus();
         expect(overlay.getByText('Sends to Tab 2 (Shell tab-2)')).toBeVisible();
         fireEvent.click(microphoneButton);
         expect(await overlay.findByText('Listening...')).toBeVisible();
         fireEvent.click(microphoneButton);
         await waitFor(() => expect(sendToTerminal).toHaveBeenLastCalledWith('tab-2', 'pwd'));
         switchTab(0);
+        expect(visibleTerminal).toHaveFocus();
         act(() => onClosePane.mock.lastCall?.[0]());
         expect(container.querySelector('[data-terminal-input="tab-2"]')).toHaveFocus();
       } else {
