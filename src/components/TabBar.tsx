@@ -113,6 +113,7 @@ const TabBar: React.FC<TabBarProps> = ({
           <button
             key={tab.id}
             onClick={() => onSelectTab(tab.id)}
+            data-terminal-tab={tab.id}
             className={`
               group flex items-center gap-1.5 px-3 py-1.5 rounded-t
               text-xs font-mono transition-colors min-w-[100px] max-w-[160px]

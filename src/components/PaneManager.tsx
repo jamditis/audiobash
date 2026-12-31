@@ -2,6 +2,7 @@ import React, {
   useState,
   useCallback,
   useEffect,
+  useLayoutEffect,
   useRef,
   forwardRef,
   useImperativeHandle,
@@ -10,6 +11,7 @@ import PaneNodeComponent from './PaneNode';
 import PaneToolbar from './PaneToolbar';
 import {
   PaneNode,
+  PaneLeaf,
   PaneSplit,
   createLeaf,
   splitPane,
@@ -36,7 +38,7 @@ export interface PaneManagerHandle {
   cyclePreset: () => void;
   focusNext: () => void;
   focusPrev: () => void;
-  focusByIndex: (index: number) => void;
+  focusByTerminalId: (terminalId: string) => void;
   resizeByDirection: (direction: string) => void;
 }
 
@@ -47,6 +49,7 @@ interface PaneManagerProps {
   fontSize: number;
   onCreateTerminal: () => Promise<string>;
   onCloseTerminal: (tabId: string) => void;
+  onFocusTerminal: (tabId: string) => void;
 }
 
 const PRESET_CYCLE: PresetName[] = [
@@ -66,12 +69,14 @@ const PaneManager = forwardRef<PaneManagerHandle, PaneManagerProps>(
       fontSize,
       onCreateTerminal,
       onCloseTerminal,
+      onFocusTerminal,
     },
     ref,
   ) => {
     const [paneRoot, setPaneRoot] = useState<PaneNode>(() => createLeaf(initialTerminalId));
     const [focusedPaneId, setFocusedPaneId] = useState<string | null>(null);
-    const [zoomedPaneId, setZoomedPaneId] = useState<string | null>(null);
+    const [isZoomed, setIsZoomed] = useState(false);
+    const paneAreaRef = useRef<HTMLDivElement>(null);
     const [presetIndex, setPresetIndex] = useState(0);
     const activityStates = usePaneActivity();
     const [paneColors, setPaneColors] = useState<Map<string, PaneColorName>>(() =>
@@ -82,6 +87,30 @@ const PaneManager = forwardRef<PaneManagerHandle, PaneManagerProps>(
     // Preset switching draws from this pool instead of creating/destroying terminals,
     // which preserves custom tab names and terminal content.
     const terminalPoolRef = useRef<string[]>([initialTerminalId]);
+
+    const focusTerminalInput = useCallback((terminalId: string) => {
+      const activeElement = document.activeElement;
+      if (
+        activeElement !== document.body &&
+        !activeElement?.closest('[data-terminal-input]') &&
+        !activeElement?.matches('[data-terminal-tab], [data-pane-layout] > button')
+      ) {
+        return;
+      }
+
+      const inputs = paneAreaRef.current?.querySelectorAll<HTMLElement>('[data-terminal-input]');
+      const input =
+        inputs && Array.from(inputs).find((node) => node.dataset.terminalInput === terminalId);
+      if (input && !input.contains(activeElement)) input.focus();
+    }, []);
+
+    const selectPane = useCallback(
+      (pane: PaneLeaf) => {
+        if (pane.id === focusedPaneId) focusTerminalInput(pane.terminalId);
+        else setFocusedPaneId(pane.id);
+      },
+      [focusedPaneId, focusTerminalInput],
+    );
 
     // Initialize focus to first pane
     useEffect(() => {
@@ -102,34 +131,27 @@ const PaneManager = forwardRef<PaneManagerHandle, PaneManagerProps>(
       [focusedPaneId, paneRoot, onCreateTerminal],
     );
 
-    const handleClose = useCallback(
-      (paneId: string) => {
-        const leaves = flattenLeaves(paneRoot);
-        const leaf = leaves.find((l) => l.id === paneId);
-        if (leaf) {
-          onCloseTerminal(leaf.terminalId);
-          terminalPoolRef.current = terminalPoolRef.current.filter((id) => id !== leaf.terminalId);
-        }
-
-        const newRoot = closePane(paneRoot, paneId);
-        if (newRoot) {
-          setPaneRoot(newRoot);
-          if (zoomedPaneId === paneId) setZoomedPaneId(null);
-        }
-      },
-      [paneRoot, zoomedPaneId, onCloseTerminal],
-    );
-
     const closePaneByTerminalId = useCallback(
       (terminalId: string) => {
-        const leaves = flattenLeaves(paneRoot);
-        const leaf = leaves.find((l) => l.terminalId === terminalId);
-        if (leaf && leaves.length > 1) {
-          handleClose(leaf.id);
-        }
+        const remaining = terminalPoolRef.current.filter((id) => id !== terminalId);
+        terminalPoolRef.current = remaining;
+        const leaf = flattenLeaves(paneRoot).find((pane) => pane.terminalId === terminalId);
+        if (!leaf) return;
+
+        const newRoot = closePane(paneRoot, leaf.id);
+        if (newRoot) setPaneRoot(newRoot);
+        else if (remaining.length) setPaneRoot(createLeaf(remaining[0]));
+        if (focusedPaneId === leaf.id) setIsZoomed(false);
       },
-      [paneRoot, handleClose],
+      [paneRoot, focusedPaneId],
     );
+
+    const closeCurrentPane = useCallback(() => {
+      const leaf = flattenLeaves(paneRoot).find((pane) => pane.id === focusedPaneId);
+      if (!leaf) return;
+      closePaneByTerminalId(leaf.terminalId);
+      onCloseTerminal(leaf.terminalId);
+    }, [paneRoot, focusedPaneId, closePaneByTerminalId, onCloseTerminal]);
 
     const handleResize = useCallback((splitId: string, delta: number, containerSize: number) => {
       setPaneRoot((prev) => {
@@ -173,39 +195,25 @@ const PaneManager = forwardRef<PaneManagerHandle, PaneManagerProps>(
         const layoutIds = pool.slice(0, neededCount);
 
         setPaneRoot(applyPreset(preset, layoutIds));
-        setZoomedPaneId(null);
+        setIsZoomed(false);
       },
       [onCreateTerminal],
     );
 
     const toggleZoom = useCallback(() => {
-      setZoomedPaneId((prev) => (prev === focusedPaneId ? null : focusedPaneId));
-    }, [focusedPaneId]);
+      setIsZoomed((prev) => !prev);
+    }, []);
 
-    const focusNext = useCallback(() => {
-      const leaves = flattenLeaves(paneRoot);
-      if (leaves.length <= 1) return;
-      const idx = leaves.findIndex((l) => l.id === focusedPaneId);
-      const next = (idx + 1) % leaves.length;
-      setFocusedPaneId(leaves[next].id);
-    }, [paneRoot, focusedPaneId]);
-
-    const focusPrev = useCallback(() => {
-      const leaves = flattenLeaves(paneRoot);
-      if (leaves.length <= 1) return;
-      const idx = leaves.findIndex((l) => l.id === focusedPaneId);
-      const prev = (idx - 1 + leaves.length) % leaves.length;
-      setFocusedPaneId(leaves[prev].id);
-    }, [paneRoot, focusedPaneId]);
-
-    const focusByIndex = useCallback(
-      (index: number) => {
+    const focusRelative = useCallback(
+      (offset: 1 | -1) => {
         const leaves = flattenLeaves(paneRoot);
-        if (index >= 0 && index < leaves.length) {
-          setFocusedPaneId(leaves[index].id);
-        }
+        const index = Math.max(
+          0,
+          leaves.findIndex((pane) => pane.id === focusedPaneId),
+        );
+        selectPane(leaves[(index + offset + leaves.length) % leaves.length]);
       },
-      [paneRoot],
+      [paneRoot, focusedPaneId, selectPane],
     );
 
     const cyclePreset = useCallback(async () => {
@@ -288,39 +296,44 @@ const PaneManager = forwardRef<PaneManagerHandle, PaneManagerProps>(
       () => ({
         splitHorizontal: () => handleSplit('horizontal'),
         splitVertical: () => handleSplit('vertical'),
-        closeCurrentPane: () => {
-          if (focusedPaneId) handleClose(focusedPaneId);
-        },
+        closeCurrentPane,
         closePaneByTerminalId,
         toggleZoom,
         cyclePreset,
-        focusNext,
-        focusPrev,
-        focusByIndex,
+        focusNext: () => focusRelative(1),
+        focusPrev: () => focusRelative(-1),
+        focusByTerminalId: (terminalId) => {
+          const leaf = flattenLeaves(paneRoot).find((pane) => pane.terminalId === terminalId);
+          if (leaf) selectPane(leaf);
+        },
         resizeByDirection,
       }),
       [
         handleSplit,
-        handleClose,
+        closeCurrentPane,
         closePaneByTerminalId,
-        focusedPaneId,
         toggleZoom,
         cyclePreset,
-        focusNext,
-        focusPrev,
-        focusByIndex,
+        focusRelative,
+        selectPane,
+        paneRoot,
         resizeByDirection,
       ],
     );
 
-    // Render zoomed pane or full tree
-    const renderNode = zoomedPaneId
-      ? flattenLeaves(paneRoot).find((l) => l.id === zoomedPaneId) || paneRoot
-      : paneRoot;
-
     const focusedLeaf = focusedPaneId
       ? flattenLeaves(paneRoot).find((l) => l.id === focusedPaneId)
       : null;
+    const focusedTerminalId = focusedLeaf?.terminalId;
+    const renderNode = isZoomed && focusedLeaf ? focusedLeaf : paneRoot;
+    useLayoutEffect(() => {
+      if (focusedTerminalId) focusTerminalInput(focusedTerminalId);
+    }, [focusTerminalInput, focusedTerminalId, paneRoot, isZoomed]);
+
+    useEffect(() => {
+      if (focusedTerminalId) onFocusTerminal(focusedTerminalId);
+    }, [focusedTerminalId, onFocusTerminal]);
+
     const currentColor: PaneColorName = focusedLeaf
       ? (paneColors.get(focusedLeaf.terminalId) ?? DEFAULT_PANE_COLOR)
       : DEFAULT_PANE_COLOR;
@@ -329,7 +342,7 @@ const PaneManager = forwardRef<PaneManagerHandle, PaneManagerProps>(
       <div className="h-full w-full flex flex-col">
         <PaneToolbar
           paneCount={flattenLeaves(paneRoot).length}
-          isZoomed={!!zoomedPaneId}
+          isZoomed={isZoomed}
           currentColor={currentColor}
           onSplitH={() => handleSplit('horizontal')}
           onSplitV={() => handleSplit('vertical')}
@@ -337,8 +350,8 @@ const PaneManager = forwardRef<PaneManagerHandle, PaneManagerProps>(
           onToggleZoom={toggleZoom}
           onColorChange={handleColorChange}
         />
-        <div className="flex-1 relative overflow-hidden">
-          {zoomedPaneId && (
+        <div ref={paneAreaRef} className="flex-1 relative overflow-hidden">
+          {isZoomed && (
             <div className="absolute top-1 right-2 z-50 text-xs text-acid font-bold bg-void/80 px-2 py-0.5 border border-acid/30">
               ZOOMED
             </div>
@@ -346,7 +359,7 @@ const PaneManager = forwardRef<PaneManagerHandle, PaneManagerProps>(
           <PaneNodeComponent
             node={renderNode}
             focusedId={focusedPaneId}
-            zoomedId={zoomedPaneId}
+            zoomedId={isZoomed ? focusedPaneId : null}
             isRecording={isRecording}
             cliNotificationsEnabled={cliNotificationsEnabled}
             fontSize={fontSize}

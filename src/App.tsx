@@ -12,7 +12,6 @@ import PaneDivider from './components/PaneDivider';
 import PaneManager, { PaneManagerHandle } from './components/PaneManager';
 import { TerminalTab, PreviewPosition, ScreenshotResult } from './types';
 import { transcriptionService, ModelId, readStoredModelId } from './services/transcriptionService';
-import { appLog } from './utils/logger';
 import { preWarmAudioContext } from './utils/notificationSound';
 import { VoiceModeDetector } from './utils/voiceModeDetector';
 
@@ -337,8 +336,15 @@ const App: React.FC = () => {
     return () => cleanups.forEach((c) => c?.());
   }, []);
 
+  const ccVoiceActive = ccVoiceActiveTerminals.has(activeTabId);
+  const voiceTabIndex = ccVoiceActive
+    ? tabs.findIndex((tab) => !ccVoiceActiveTerminals.has(tab.id))
+    : tabs.findIndex((tab) => tab.id === activeTabId);
+  const voiceTab = tabs[voiceTabIndex];
+  const voiceTargetTabId = voiceTab?.id;
+
   const handleTranscript = useCallback(
-    (text: string, mode: 'agent' | 'raw') => {
+    (text: string, mode: 'agent' | 'raw', targetTabId?: string) => {
       setTranscript(text);
       setStatus('idle');
 
@@ -347,30 +353,22 @@ const App: React.FC = () => {
       // Save for resend feature
       setLastTranscript({ text, mode });
 
-      if (autoSend) {
-        // Smart handoff: if focused terminal has CC /voice active, route to another pane
-        let targetTabId = activeTabId;
-        if (ccVoiceActiveTerminals.has(activeTabId)) {
-          const allTabIds = tabs.map((t) => t.id);
-          const freeTab = allTabIds.find((id) => !ccVoiceActiveTerminals.has(id));
-          if (freeTab) {
-            targetTabId = freeTab;
-            appLog.info('CC /voice active on focused terminal, routing to', { targetTabId });
-          } else {
-            // All panes have CC /voice active - skip sending
-            appLog.warn('All terminals have CC /voice active, cannot send AudioBash voice input');
-            return;
-          }
-        }
+      if (!autoSend) return;
+      if (
+        !targetTabId ||
+        !tabs.some((tab) => tab.id === targetTabId) ||
+        ccVoiceActiveTerminals.has(targetTabId)
+      ) {
+        return 'The destination is unavailable. Your text is in the voice panel.';
+      }
 
-        if (previewBeforeExecute) {
-          window.electron?.insertToTerminal(targetTabId, text);
-        } else {
-          window.electron?.sendToTerminal(targetTabId, text);
-        }
+      if (previewBeforeExecute) {
+        window.electron?.insertToTerminal(targetTabId, text);
+      } else {
+        window.electron?.sendToTerminal(targetTabId, text);
       }
     },
-    [autoSend, previewBeforeExecute, activeTabId, ccVoiceActiveTerminals, tabs],
+    [autoSend, previewBeforeExecute, tabs, ccVoiceActiveTerminals],
   );
 
   const handleCloseOverlay = useCallback(() => {
@@ -392,6 +390,14 @@ const App: React.FC = () => {
     setActiveTabId(tabId);
     setTabs((prev) => prev.map((t) => ({ ...t, isActive: t.id === tabId })));
   }, []);
+
+  const handleFocusTab = useCallback(
+    (tabId: string) => {
+      handleSelectTab(tabId);
+      paneManagerRef.current?.focusByTerminalId(tabId);
+    },
+    [handleSelectTab],
+  );
 
   const handleNewTab = useCallback(async () => {
     if (tabs.length >= MAX_TABS) return;
@@ -415,6 +421,7 @@ const App: React.FC = () => {
       if (tabs.length <= 1) return; // Don't close last tab
 
       await window.electron?.closeTerminal(tabId);
+      paneManagerRef.current?.closePaneByTerminalId(tabId);
 
       setTabs((prev) => {
         const remaining = prev.filter((t) => t.id !== tabId);
@@ -441,11 +448,7 @@ const App: React.FC = () => {
 
     const result = await window.electron?.createTerminal(newTabId);
     if (result?.success) {
-      setTabs((prev) => [
-        ...prev.map((t) => ({ ...t, isActive: false })),
-        { id: newTabId, title: getDefaultShellName(), isActive: true },
-      ]);
-      setActiveTabId(newTabId);
+      setTabs((prev) => [...prev, { id: newTabId, title: getDefaultShellName(), isActive: false }]);
       showTerminalShell(newTabId);
     }
     return newTabId;
@@ -516,13 +519,12 @@ const App: React.FC = () => {
   useEffect(() => {
     const handleSwitchTab = (index: number) => {
       if (index < tabs.length) {
-        handleSelectTab(tabs[index].id);
-        paneManagerRef.current?.focusByIndex(index);
+        handleFocusTab(tabs[index].id);
       }
     };
     const cleanup = window.electron?.onSwitchTab(handleSwitchTab);
     return () => cleanup?.();
-  }, [tabs, handleSelectTab]);
+  }, [tabs, handleFocusTab]);
 
   // Listen for Alt+P to toggle preview pane
   useEffect(() => {
@@ -587,7 +589,7 @@ const App: React.FC = () => {
       <TabBar
         tabs={tabs}
         activeTabId={activeTabId}
-        onSelectTab={handleSelectTab}
+        onSelectTab={handleFocusTab}
         onNewTab={handleNewTab}
         onCloseTab={handleCloseTab}
         onRenameTab={handleRenameTab}
@@ -635,6 +637,7 @@ const App: React.FC = () => {
               fontSize={fontSize}
               onCreateTerminal={handleCreateTerminal}
               onCloseTerminal={handleCloseTerminal}
+              onFocusTerminal={handleSelectTab}
             />
           </div>
 
@@ -740,10 +743,12 @@ const App: React.FC = () => {
           onClose={handleCloseOverlay}
           isPinned={isPinned}
           setIsPinned={setIsPinned}
-          activeTabId={activeTabId}
+          activeTabId={autoSend ? voiceTargetTabId : activeTabId}
           mode={voiceMode}
           setMode={setVoiceMode}
-          ccVoiceActive={ccVoiceActiveTerminals.has(activeTabId)}
+          ccVoiceActive={ccVoiceActive}
+          targetLabel={voiceTab && `Tab ${voiceTabIndex + 1} (${voiceTab.title})`}
+          autoSend={autoSend}
         />
       </div>
 

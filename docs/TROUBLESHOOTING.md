@@ -65,7 +65,7 @@ You may see symbols instead of text, or codes such as `[32m`.
    - **Windows**: Settings → Privacy → Microphone
 2. Turn on AudioBash in the list, then close and reopen it.
 3. Test the microphone in another app.
-4. If the mic button is off and the voice panel shows `[CC /voice]`, Claude Code's `/voice` mode is on in that pane. Turn it off or click another pane.
+4. If the voice panel shows `[CC /voice]`, check the destination shown under the mic button. When Auto-Send is on, AudioBash sends your text to that pane. If every pane is using `/voice`, turn it off in one pane to use the AudioBash mic.
 
 #### Transcription fails
 

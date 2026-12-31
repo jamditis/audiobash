@@ -1,9 +1,12 @@
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { useCallback, useLayoutEffect, useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import App from '../../src/App';
 import VoiceOverlay from '../../src/components/VoiceOverlay';
+import { ConsoleErrorProvider } from '../../src/contexts/ConsoleErrorContext';
 import { transcriptionService } from '../../src/services/transcriptionService';
+import { ThemeProvider } from '../../src/themes';
 
 interface Deferred<T> {
   promise: Promise<T>;
@@ -38,6 +41,7 @@ const realtimeRuntime = vi.hoisted(() => ({
   options: null as null | {
     onError: (error: Error) => void;
     onSessionEnd?: () => void;
+    onFinalTranscript: (text: string) => void;
   },
 }));
 
@@ -82,6 +86,8 @@ vi.mock('../../src/utils/audioFeedback', () => ({
   audioFeedback: feedbackRuntime,
 }));
 
+vi.mock('../../src/components/Settings', () => ({ default: () => null }));
+
 describe('voice overlay real-time setup', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -112,6 +118,215 @@ describe('voice overlay real-time setup', () => {
   afterEach(() => {
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
+  });
+
+  it.each([true, false])(
+    'keeps voice recording only if a free pane exists (%s)',
+    async (hasFreePane) => {
+      localStorage.setItem('audiobash-model', 'parakeet-local');
+      localStorage.setItem('audiobash-onboarding-complete', 'true');
+      stubWorkingAudioContext();
+      vi.mocked(navigator.mediaDevices.getUserMedia).mockResolvedValue({
+        getTracks: () => [{ stop: vi.fn() }],
+      } as unknown as MediaStream);
+
+      const sendToTerminal = vi.fn();
+      const getTerminalContext = vi.fn(async (tabId: string) => ({
+        cwd: `/work/${tabId}`,
+        recentOutput: '',
+        os: 'mac' as const,
+        shell: '/bin/zsh',
+        lastCommand: '',
+        lastError: '',
+      }));
+      const onTerminalData = vi.fn((_handler: (tabId: string, data: string) => void) => vi.fn());
+      const onSwitchTab = vi.fn((_handler: (index: number) => void) => vi.fn());
+      const onClosePane = vi.fn((_handler: () => void) => vi.fn());
+      const methods: Record<string, unknown> = {
+        onTerminalData,
+        onSwitchTab,
+        onClosePane,
+        sendToTerminal,
+        getTerminalContext,
+        createTerminal: async () => ({ success: true }),
+        getTerminalShell: async (tabId: string) => ({ id: 'bash', label: `Shell ${tabId}` }),
+      };
+      vi.stubGlobal(
+        'electron',
+        new Proxy(methods, {
+          get: (target, key: string) =>
+            target[key] ?? (key.startsWith('on') ? () => () => {} : async () => undefined),
+        }),
+      );
+      const transcribe = vi.spyOn(transcriptionService, 'transcribeAudio').mockResolvedValue({
+        text: 'pwd',
+        cost: '$0.00',
+      });
+
+      const { container } = render(
+        <ConsoleErrorProvider>
+          <ThemeProvider>
+            <App />
+          </ThemeProvider>
+        </ConsoleErrorProvider>,
+      );
+      const splitButton = screen.getByRole('button', { name: 'Split vertical' });
+      act(() => splitButton.focus());
+      fireEvent.click(splitButton);
+      const splitTerminal = await waitFor(() => {
+        const terminal = container.querySelector('[data-terminal-input="tab-2"]');
+        expect(terminal).toBeInTheDocument();
+        return terminal;
+      });
+      const originalTerminal = container.querySelector<HTMLDivElement>(
+        '[data-terminal-input="tab-1"]',
+      );
+      const switchTab = (index: number) => {
+        const handler = onSwitchTab.mock.lastCall?.[0];
+        expect(handler).toBeTypeOf('function');
+        act(() => handler?.(index));
+      };
+      expect(originalTerminal).toHaveFocus();
+      switchTab(1);
+      fireEvent.blur(window);
+      fireEvent.focus(window);
+      if (document.activeElement) fireEvent.focusIn(document.activeElement);
+      expect(splitTerminal).toHaveFocus();
+
+      if (hasFreePane) {
+        const originalTab = container.querySelector<HTMLButtonElement>(
+          '[data-terminal-tab="tab-1"]',
+        );
+        expect(originalTab).toBeInTheDocument();
+        act(() => originalTab?.focus());
+        fireEvent.click(originalTab as HTMLElement);
+        expect(originalTerminal).toHaveFocus();
+        switchTab(1);
+      }
+
+      fireEvent.click(screen.getByText('Voice'));
+      const agentButton = screen.getByRole('button', { name: 'Agent' });
+      if (hasFreePane) {
+        act(() => agentButton.focus());
+        switchTab(0);
+        expect(agentButton).toHaveFocus();
+        act(() => agentButton.blur());
+        switchTab(1);
+        expect(splitTerminal).toHaveFocus();
+      }
+      fireEvent.click(agentButton);
+      const overlay = within(container.querySelector('.voice-overlay') as HTMLElement);
+      const microphoneButton = container.querySelector('button.w-14') as HTMLButtonElement;
+      const reportVoiceMode = (tabId: string, active: boolean) => {
+        act(() => {
+          const message = active ? 'entering voice mode' : 'exiting voice mode';
+          for (const [handler] of onTerminalData.mock.calls) handler(tabId, message);
+        });
+      };
+
+      if (!hasFreePane) reportVoiceMode('tab-1', true);
+      fireEvent.click(microphoneButton);
+      expect(await overlay.findByText('Listening...')).toBeVisible();
+      reportVoiceMode('tab-2', true);
+
+      if (hasFreePane) {
+        const agentResult = createDeferred<{ text: string; cost: string }>();
+        transcribe.mockReturnValueOnce(agentResult.promise);
+        expect(overlay.getByText('Listening...')).toBeVisible();
+        expect(overlay.getByText('Sends to Tab 1 (Shell tab-1)')).toBeVisible();
+        expect(microphoneButton).toBeEnabled();
+        fireEvent.click(microphoneButton);
+        expect(getTerminalContext).toHaveBeenCalledExactlyOnceWith('tab-1');
+        reportVoiceMode('tab-2', false);
+        expect(overlay.getByText('Sends to Tab 1 (Shell tab-1)')).toBeVisible();
+        await act(async () => agentResult.resolve({ text: 'pwd', cost: '$0.00' }));
+        expect(sendToTerminal).toHaveBeenCalledExactlyOnceWith('tab-1', 'pwd');
+
+        const rawResult = createDeferred<{ text: string; cost: string }>();
+        transcribe.mockReturnValueOnce(rawResult.promise);
+        reportVoiceMode('tab-2', true);
+        fireEvent.click(screen.getByRole('button', { name: 'Raw' }));
+        fireEvent.click(microphoneButton);
+        expect(await overlay.findByText('Listening...')).toBeVisible();
+        fireEvent.click(microphoneButton);
+        reportVoiceMode('tab-2', false);
+        await act(async () => rawResult.resolve({ text: 'pwd', cost: '$0.00' }));
+        expect(sendToTerminal).toHaveBeenCalledTimes(2);
+        expect(sendToTerminal).toHaveBeenLastCalledWith('tab-1', 'pwd');
+
+        const undeliveredResult = createDeferred<{ text: string; cost: string }>();
+        transcribe.mockReturnValueOnce(undeliveredResult.promise);
+        fireEvent.click(microphoneButton);
+        expect(await overlay.findByText('Listening...')).toBeVisible();
+        fireEvent.click(microphoneButton);
+        reportVoiceMode('tab-2', true);
+        await act(async () => undeliveredResult.resolve({ text: 'echo retained', cost: '$0.00' }));
+        expect(sendToTerminal).toHaveBeenCalledTimes(2);
+        expect(
+          overlay.getByText('The destination is unavailable. Your text is in the voice panel.'),
+        ).toBeVisible();
+        expect(overlay.getByText('echo retained')).toBeVisible();
+
+        const zoomButton = screen.getByRole('button', { name: 'Toggle pane zoom' });
+        act(() => zoomButton.focus());
+        fireEvent.click(zoomButton);
+        expect(container.querySelector('[data-terminal-input="tab-2"]')).toHaveFocus();
+        switchTab(0);
+        expect(container.querySelector('[data-terminal-input="tab-1"]')).toHaveFocus();
+
+        const singlePane = screen.getByRole('button', { name: 'Single pane' });
+        act(() => singlePane.focus());
+        fireEvent.click(singlePane);
+        await waitFor(() =>
+          expect(container.querySelector('[data-terminal-input="tab-1"]')).toHaveFocus(),
+        );
+        const visibleTerminal = container.querySelector('[data-terminal-input="tab-1"]');
+        reportVoiceMode('tab-2', false);
+        switchTab(1);
+        expect(visibleTerminal).toHaveFocus();
+        expect(container.querySelector('[data-terminal-input="tab-2"]')).toBeNull();
+        expect(overlay.getByText('Sends to Tab 2 (Shell tab-2)')).toBeVisible();
+        fireEvent.click(microphoneButton);
+        expect(await overlay.findByText('Listening...')).toBeVisible();
+        fireEvent.click(microphoneButton);
+        await waitFor(() => expect(sendToTerminal).toHaveBeenLastCalledWith('tab-2', 'pwd'));
+        switchTab(0);
+        act(() => onClosePane.mock.lastCall?.[0]());
+        expect(container.querySelector('[data-terminal-input="tab-2"]')).toHaveFocus();
+      } else {
+        expect(overlay.getByText('Recording cancelled')).toBeVisible();
+        expect(microphoneButton).toBeDisabled();
+        expect(transcribe).not.toHaveBeenCalled();
+        expect(sendToTerminal).not.toHaveBeenCalled();
+      }
+    },
+  );
+
+  it('keeps the first stop target while a real-time transcript is pending', async () => {
+    const onTranscript = vi.fn();
+    const overlayProps = {
+      isOpen: true,
+      isRecording: true,
+      setIsRecording: vi.fn(),
+      onTranscript,
+      transcript: '',
+      onClose: vi.fn(),
+      isPinned: true,
+      setIsPinned: vi.fn(),
+      mode: 'raw' as const,
+      setMode: vi.fn(),
+    };
+    const { rerender } = render(<VoiceOverlay {...overlayProps} activeTabId="tab-1" />);
+    expect(await screen.findByText('ElevenLabs Scribe v2')).toBeVisible();
+    const toggle = shortcutRuntime.toggleRecording;
+    expect(toggle).toBeTypeOf('function');
+    act(() => toggle?.());
+    rerender(<VoiceOverlay {...overlayProps} activeTabId="tab-2" />);
+    act(() => toggle?.());
+    act(() => realtimeRuntime.options?.onFinalTranscript('pwd'));
+
+    expect(realtimeRuntime.stop).toHaveBeenCalledOnce();
+    expect(onTranscript).toHaveBeenCalledExactlyOnceWith('pwd', 'raw', 'tab-1');
   });
 
   it('routes the next manual transcription to the active tab without reconnecting shortcuts', async () => {

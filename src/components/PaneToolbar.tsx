@@ -133,7 +133,10 @@ const PaneToolbar: React.FC<PaneToolbarProps> = ({
   const baseHsl = PANE_PALETTE[currentColor];
 
   return (
-    <div className="flex items-center gap-0.5 px-2 py-0.5 bg-void border-b border-void-300 text-xs font-mono select-none">
+    <div
+      className="flex items-center gap-0.5 px-2 py-0.5 bg-void border-b border-void-300 text-xs font-mono select-none"
+      data-pane-layout
+    >
       {/* Split actions */}
       <button
         onClick={onSplitH}
