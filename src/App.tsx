@@ -337,8 +337,15 @@ const App: React.FC = () => {
     return () => cleanups.forEach((c) => c?.());
   }, []);
 
+  const ccVoiceActive = ccVoiceActiveTerminals.has(activeTabId);
+  const handoffIndex = ccVoiceActive
+    ? tabs.findIndex((tab) => !ccVoiceActiveTerminals.has(tab.id))
+    : -1;
+  const handoffPane = tabs[handoffIndex];
+  const voiceTargetTabId = ccVoiceActive ? handoffPane?.id : activeTabId;
+
   const handleTranscript = useCallback(
-    (text: string, mode: 'agent' | 'raw') => {
+    (text: string, mode: 'agent' | 'raw', contextTabId?: string) => {
       setTranscript(text);
       setStatus('idle');
 
@@ -347,30 +354,21 @@ const App: React.FC = () => {
       // Save for resend feature
       setLastTranscript({ text, mode });
 
-      if (autoSend) {
-        // Smart handoff: if focused terminal has CC /voice active, route to another pane
-        let targetTabId = activeTabId;
-        if (ccVoiceActiveTerminals.has(activeTabId)) {
-          const allTabIds = tabs.map((t) => t.id);
-          const freeTab = allTabIds.find((id) => !ccVoiceActiveTerminals.has(id));
-          if (freeTab) {
-            targetTabId = freeTab;
-            appLog.info('CC /voice active on focused terminal, routing to', { targetTabId });
-          } else {
-            // All panes have CC /voice active - skip sending
-            appLog.warn('All terminals have CC /voice active, cannot send AudioBash voice input');
-            return;
-          }
-        }
+      if (!autoSend) return;
+      if (!voiceTargetTabId) {
+        appLog.warn('All terminals have CC /voice active, cannot send AudioBash voice input');
+        return;
+      }
+      // Keep the result in the overlay if its command was prepared for a different terminal.
+      if (contextTabId && contextTabId !== voiceTargetTabId) return;
 
-        if (previewBeforeExecute) {
-          window.electron?.insertToTerminal(targetTabId, text);
-        } else {
-          window.electron?.sendToTerminal(targetTabId, text);
-        }
+      if (previewBeforeExecute) {
+        window.electron?.insertToTerminal(voiceTargetTabId, text);
+      } else {
+        window.electron?.sendToTerminal(voiceTargetTabId, text);
       }
     },
-    [autoSend, previewBeforeExecute, activeTabId, ccVoiceActiveTerminals, tabs],
+    [autoSend, previewBeforeExecute, voiceTargetTabId],
   );
 
   const handleCloseOverlay = useCallback(() => {
@@ -441,11 +439,7 @@ const App: React.FC = () => {
 
     const result = await window.electron?.createTerminal(newTabId);
     if (result?.success) {
-      setTabs((prev) => [
-        ...prev.map((t) => ({ ...t, isActive: false })),
-        { id: newTabId, title: getDefaultShellName(), isActive: true },
-      ]);
-      setActiveTabId(newTabId);
+      setTabs((prev) => [...prev, { id: newTabId, title: getDefaultShellName(), isActive: false }]);
       showTerminalShell(newTabId);
     }
     return newTabId;
@@ -587,7 +581,10 @@ const App: React.FC = () => {
       <TabBar
         tabs={tabs}
         activeTabId={activeTabId}
-        onSelectTab={handleSelectTab}
+        onSelectTab={(tabId) => {
+          handleSelectTab(tabId);
+          paneManagerRef.current?.focusByTerminalId(tabId);
+        }}
         onNewTab={handleNewTab}
         onCloseTab={handleCloseTab}
         onRenameTab={handleRenameTab}
@@ -635,6 +632,7 @@ const App: React.FC = () => {
               fontSize={fontSize}
               onCreateTerminal={handleCreateTerminal}
               onCloseTerminal={handleCloseTerminal}
+              onFocusTerminal={handleSelectTab}
             />
           </div>
 
@@ -740,10 +738,12 @@ const App: React.FC = () => {
           onClose={handleCloseOverlay}
           isPinned={isPinned}
           setIsPinned={setIsPinned}
-          activeTabId={activeTabId}
+          activeTabId={(autoSend && voiceTargetTabId) || activeTabId}
           mode={voiceMode}
           setMode={setVoiceMode}
-          ccVoiceActive={ccVoiceActiveTerminals.has(activeTabId)}
+          ccVoiceActive={ccVoiceActive}
+          handoffPaneLabel={handoffPane && `Pane ${handoffIndex + 1} (${handoffPane.title})`}
+          autoSend={autoSend}
         />
       </div>
 

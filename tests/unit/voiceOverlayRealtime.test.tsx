@@ -1,8 +1,10 @@
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { useCallback, useLayoutEffect, useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import App from '../../src/App';
 import VoiceOverlay from '../../src/components/VoiceOverlay';
+import { ConsoleErrorProvider } from '../../src/contexts/ConsoleErrorContext';
 import { transcriptionService } from '../../src/services/transcriptionService';
 
 interface Deferred<T> {
@@ -82,6 +84,12 @@ vi.mock('../../src/utils/audioFeedback', () => ({
   audioFeedback: feedbackRuntime,
 }));
 
+vi.mock('../../src/components/Terminal', () => ({
+  default: ({ tabId }: { tabId: string }) => <button>{tabId}</button>,
+}));
+
+vi.mock('../../src/components/Settings', () => ({ default: () => null }));
+
 describe('voice overlay real-time setup', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -113,6 +121,89 @@ describe('voice overlay real-time setup', () => {
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
   });
+
+  it.each([true, false])(
+    'keeps voice recording only if a free pane exists (%s)',
+    async (hasFreePane) => {
+      localStorage.setItem('audiobash-model', 'parakeet-local');
+      localStorage.setItem('audiobash-onboarding-complete', 'true');
+      stubWorkingAudioContext();
+      vi.mocked(navigator.mediaDevices.getUserMedia).mockResolvedValue({
+        getTracks: () => [{ stop: vi.fn() }],
+      } as unknown as MediaStream);
+
+      const sendToTerminal = vi.fn();
+      const getTerminalContext = vi.fn(async (tabId: string) => ({
+        cwd: `/work/${tabId}`,
+        recentOutput: '',
+        os: 'mac' as const,
+        shell: '/bin/zsh',
+        lastCommand: '',
+        lastError: '',
+      }));
+      const onTerminalData = vi.fn((_handler: (tabId: string, data: string) => void) => vi.fn());
+      const methods: Record<string, unknown> = {
+        onTerminalData,
+        sendToTerminal,
+        getTerminalContext,
+        createTerminal: async () => ({ success: true }),
+        getTerminalShell: async (tabId: string) => ({ id: 'bash', label: `Shell ${tabId}` }),
+      };
+      vi.stubGlobal(
+        'electron',
+        new Proxy(methods, {
+          get: (target, key: string) =>
+            target[key] ?? (key.startsWith('on') ? () => () => {} : async () => undefined),
+        }),
+      );
+      const transcribe = vi.spyOn(transcriptionService, 'transcribeAudio').mockResolvedValue({
+        text: 'pwd',
+        cost: '$0.00',
+      });
+
+      const { container } = render(
+        <ConsoleErrorProvider>
+          <App />
+        </ConsoleErrorProvider>,
+      );
+      fireEvent.click(screen.getByRole('button', { name: 'Split vertical' }));
+      fireEvent.mouseDown(await screen.findByRole('button', { name: 'tab-2' }));
+      fireEvent.click(screen.getByText('Voice'));
+      fireEvent.click(screen.getByRole('button', { name: 'Agent' }));
+      const overlay = within(container.querySelector('.voice-overlay') as HTMLElement);
+      const microphoneButton = container.querySelector('button.w-14') as HTMLButtonElement;
+      const activateVoice = (tabId: string) => {
+        act(() => {
+          for (const [handler] of onTerminalData.mock.calls) handler(tabId, 'voice mode activated');
+        });
+      };
+
+      if (!hasFreePane) activateVoice('tab-1');
+      fireEvent.click(microphoneButton);
+      expect(await overlay.findByText('Listening...')).toBeVisible();
+      activateVoice('tab-2');
+
+      if (hasFreePane) {
+        expect(overlay.getByText('Listening...')).toBeVisible();
+        expect(overlay.getByText('Sends to Pane 1 (Shell tab-1)')).toBeVisible();
+        expect(microphoneButton).toBeEnabled();
+        fireEvent.click(microphoneButton);
+        await waitFor(() => expect(sendToTerminal).toHaveBeenCalledExactlyOnceWith('tab-1', 'pwd'));
+        expect(getTerminalContext).toHaveBeenCalledExactlyOnceWith('tab-1');
+
+        fireEvent.click(microphoneButton);
+        expect(await overlay.findByText('Listening...')).toBeVisible();
+        fireEvent.click(microphoneButton);
+        await waitFor(() => expect(sendToTerminal).toHaveBeenCalledTimes(2));
+        expect(sendToTerminal).toHaveBeenLastCalledWith('tab-1', 'pwd');
+      } else {
+        expect(overlay.getByText('Recording cancelled')).toBeVisible();
+        expect(microphoneButton).toBeDisabled();
+        expect(transcribe).not.toHaveBeenCalled();
+        expect(sendToTerminal).not.toHaveBeenCalled();
+      }
+    },
+  );
 
   it('routes the next manual transcription to the active tab without reconnecting shortcuts', async () => {
     localStorage.setItem('audiobash-model', 'parakeet-local');

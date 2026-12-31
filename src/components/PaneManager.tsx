@@ -37,6 +37,7 @@ export interface PaneManagerHandle {
   focusNext: () => void;
   focusPrev: () => void;
   focusByIndex: (index: number) => void;
+  focusByTerminalId: (terminalId: string) => void;
   resizeByDirection: (direction: string) => void;
 }
 
@@ -47,6 +48,7 @@ interface PaneManagerProps {
   fontSize: number;
   onCreateTerminal: () => Promise<string>;
   onCloseTerminal: (tabId: string) => void;
+  onFocusTerminal: (tabId: string) => void;
 }
 
 const PRESET_CYCLE: PresetName[] = [
@@ -66,6 +68,7 @@ const PaneManager = forwardRef<PaneManagerHandle, PaneManagerProps>(
       fontSize,
       onCreateTerminal,
       onCloseTerminal,
+      onFocusTerminal,
     },
     ref,
   ) => {
@@ -297,6 +300,10 @@ const PaneManager = forwardRef<PaneManagerHandle, PaneManagerProps>(
         focusNext,
         focusPrev,
         focusByIndex,
+        focusByTerminalId: (terminalId) => {
+          const leaf = flattenLeaves(paneRoot).find((pane) => pane.terminalId === terminalId);
+          if (leaf) setFocusedPaneId(leaf.id);
+        },
         resizeByDirection,
       }),
       [
@@ -309,6 +316,7 @@ const PaneManager = forwardRef<PaneManagerHandle, PaneManagerProps>(
         focusNext,
         focusPrev,
         focusByIndex,
+        paneRoot,
         resizeByDirection,
       ],
     );
@@ -321,6 +329,11 @@ const PaneManager = forwardRef<PaneManagerHandle, PaneManagerProps>(
     const focusedLeaf = focusedPaneId
       ? flattenLeaves(paneRoot).find((l) => l.id === focusedPaneId)
       : null;
+    const focusedTerminalId = focusedLeaf?.terminalId;
+    useEffect(() => {
+      if (focusedTerminalId) onFocusTerminal(focusedTerminalId);
+    }, [focusedTerminalId, onFocusTerminal]);
+
     const currentColor: PaneColorName = focusedLeaf
       ? (paneColors.get(focusedLeaf.terminalId) ?? DEFAULT_PANE_COLOR)
       : DEFAULT_PANE_COLOR;

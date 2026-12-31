@@ -17,7 +17,7 @@ interface VoiceOverlayProps {
   isOpen: boolean;
   isRecording: boolean;
   setIsRecording: (recording: boolean) => void;
-  onTranscript: (text: string, mode: 'agent' | 'raw') => void;
+  onTranscript: (text: string, mode: 'agent' | 'raw', contextTabId?: string) => void;
   transcript: string;
   onClose: () => void;
   isPinned: boolean;
@@ -26,6 +26,8 @@ interface VoiceOverlayProps {
   mode: 'agent' | 'raw';
   setMode: (mode: 'agent' | 'raw') => void;
   ccVoiceActive?: boolean;
+  handoffPaneLabel?: string;
+  autoSend?: boolean;
 }
 
 const MicIcon = () => (
@@ -88,7 +90,15 @@ const VoiceOverlay: React.FC<VoiceOverlayProps> = ({
   mode,
   setMode,
   ccVoiceActive = false,
+  handoffPaneLabel,
+  autoSend = true,
 }) => {
+  const recordingBlocked = ccVoiceActive && !handoffPaneLabel;
+  const transcriptTargetRef = useRef({ activeTabId, onTranscript });
+  useLayoutEffect(() => {
+    transcriptTargetRef.current = { activeTabId, onTranscript };
+  }, [activeTabId, onTranscript]);
+
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const animationRef = useRef<number | undefined>(undefined);
   const analyserRef = useRef<AnalyserNode | null>(null);
@@ -218,8 +228,9 @@ const VoiceOverlay: React.FC<VoiceOverlayProps> = ({
         const durationMs = (audioFloat32.length / 16000) * 1000; // VAD uses 16kHz
 
         // Fetch terminal context before transcription (for agent mode)
-        if (mode === 'agent') {
-          const context = await window.electron?.getTerminalContext(activeTabId);
+        const contextTabId = mode === 'agent' ? transcriptTargetRef.current.activeTabId : undefined;
+        if (contextTabId) {
+          const context = await window.electron?.getTerminalContext(contextTabId);
           if (context) {
             transcriptionService.setTerminalContext(context);
             log.debug('Terminal context set for agent mode', { cwd: context.cwd });
@@ -234,7 +245,7 @@ const VoiceOverlay: React.FC<VoiceOverlayProps> = ({
           controller.signal,
         );
         if (result.text) {
-          onTranscript(result.text, mode);
+          transcriptTargetRef.current.onTranscript(result.text, mode, contextTabId);
           audioFeedback.playSuccess();
           log.info('Transcription successful', { textLength: result.text.length, mode });
         } else {
@@ -273,15 +284,7 @@ const VoiceOverlay: React.FC<VoiceOverlayProps> = ({
         finishBatchTranscription(controller);
       }
     },
-    [
-      mode,
-      model,
-      activeTabId,
-      onTranscript,
-      setIsRecording,
-      beginBatchTranscription,
-      finishBatchTranscription,
-    ],
+    [mode, model, setIsRecording, beginBatchTranscription, finishBatchTranscription],
   );
 
   const vadInstance = useVAD({
@@ -294,13 +297,13 @@ const VoiceOverlay: React.FC<VoiceOverlayProps> = ({
     (text: string) => {
       invalidatePendingStart();
       log.info('ElevenLabs real-time transcript received', { textLength: text.length });
-      onTranscript(text, mode);
+      transcriptTargetRef.current.onTranscript(text, mode);
       audioFeedback.playSuccess();
       cleanupAudioResources();
       setStatus('idle');
       setIsRecording(false);
     },
-    [cleanupAudioResources, invalidatePendingStart, mode, onTranscript, setIsRecording],
+    [cleanupAudioResources, invalidatePendingStart, mode, setIsRecording],
   );
 
   const handleRealtimeError = useCallback(
@@ -585,8 +588,10 @@ const VoiceOverlay: React.FC<VoiceOverlayProps> = ({
         setStatus('processing');
         try {
           // Fetch terminal context before transcription (for agent mode)
-          if (mode === 'agent') {
-            const context = await window.electron?.getTerminalContext(activeTabId);
+          const contextTabId =
+            mode === 'agent' ? transcriptTargetRef.current.activeTabId : undefined;
+          if (contextTabId) {
+            const context = await window.electron?.getTerminalContext(contextTabId);
             if (context) {
               transcriptionService.setTerminalContext(context);
               log.debug('Terminal context set', { cwd: context.cwd });
@@ -601,7 +606,7 @@ const VoiceOverlay: React.FC<VoiceOverlayProps> = ({
             controller.signal,
           );
           if (result.text) {
-            onTranscript(result.text, mode);
+            transcriptTargetRef.current.onTranscript(result.text, mode, contextTabId);
             audioFeedback.playSuccess();
             log.info('Transcription successful', { textLength: result.text.length, mode });
           } else {
@@ -666,9 +671,7 @@ const VoiceOverlay: React.FC<VoiceOverlayProps> = ({
   }, [
     mode,
     model,
-    activeTabId,
     hasApiKey,
-    onTranscript,
     setIsRecording,
     recordingMode,
     vadInstance,
@@ -804,12 +807,12 @@ const VoiceOverlay: React.FC<VoiceOverlayProps> = ({
     return () => cleanup?.();
   }, []);
 
-  // Smart handoff: cancel recording when CC /voice becomes active (discard partial audio)
+  // Discard partial audio if Claude Code is using voice and there is no handoff pane.
   useEffect(() => {
-    if (ccVoiceActive && isRecording) {
+    if (recordingBlocked && isRecording) {
       cancelRecording();
     }
-  }, [ccVoiceActive, isRecording, cancelRecording]);
+  }, [recordingBlocked, isRecording, cancelRecording]);
 
   if (!isOpen) return null;
 
@@ -919,7 +922,7 @@ const VoiceOverlay: React.FC<VoiceOverlayProps> = ({
           <button
             onClick={toggleRecording}
             disabled={
-              ccVoiceActive ||
+              recordingBlocked ||
               (!hasApiKey && MODELS.find((m) => m.id === model)?.provider !== 'local')
             }
             className={`
@@ -929,7 +932,7 @@ const VoiceOverlay: React.FC<VoiceOverlayProps> = ({
               ${
                 isRecording
                   ? 'bg-accent/20 border-accent text-accent glow-recording'
-                  : ccVoiceActive
+                  : recordingBlocked
                     ? 'bg-void-200 border-crt-amber text-crt-amber cursor-not-allowed'
                     : !hasApiKey && MODELS.find((m) => m.id === model)?.provider !== 'local'
                       ? 'bg-void-200 border-void-400 text-crt-white/20 cursor-not-allowed'
@@ -968,7 +971,9 @@ const VoiceOverlay: React.FC<VoiceOverlayProps> = ({
                 : 'Alt+S to start'}
             </div>
             {ccVoiceActive && (
-              <div className="text-crt-amber text-[9px] mt-0.5">CC /voice active</div>
+              <div className="text-crt-amber text-[9px] mt-0.5">
+                {handoffPaneLabel && autoSend ? `Sends to ${handoffPaneLabel}` : 'CC /voice active'}
+              </div>
             )}
           </div>
         </div>
