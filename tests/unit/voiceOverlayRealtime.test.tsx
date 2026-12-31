@@ -41,6 +41,7 @@ const realtimeRuntime = vi.hoisted(() => ({
   options: null as null | {
     onError: (error: Error) => void;
     onSessionEnd?: () => void;
+    onFinalTranscript: (text: string) => void;
   },
 }));
 
@@ -140,9 +141,11 @@ describe('voice overlay real-time setup', () => {
       }));
       const onTerminalData = vi.fn((_handler: (tabId: string, data: string) => void) => vi.fn());
       const onSwitchTab = vi.fn((_handler: (index: number) => void) => vi.fn());
+      const onClosePane = vi.fn((_handler: () => void) => vi.fn());
       const methods: Record<string, unknown> = {
         onTerminalData,
         onSwitchTab,
+        onClosePane,
         sendToTerminal,
         getTerminalContext,
         createTerminal: async () => ({ success: true }),
@@ -167,7 +170,9 @@ describe('voice overlay real-time setup', () => {
           </ThemeProvider>
         </ConsoleErrorProvider>,
       );
-      fireEvent.click(screen.getByRole('button', { name: 'Split vertical' }));
+      const splitButton = screen.getByRole('button', { name: 'Split vertical' });
+      act(() => splitButton.focus());
+      fireEvent.click(splitButton);
       const splitTerminal = await waitFor(() => {
         const terminal = container.querySelector('[data-terminal-input="tab-2"]');
         expect(terminal).toBeInTheDocument();
@@ -181,7 +186,6 @@ describe('voice overlay real-time setup', () => {
         expect(handler).toBeTypeOf('function');
         act(() => handler?.(index));
       };
-      act(() => originalTerminal?.focus());
       expect(originalTerminal).toHaveFocus();
       switchTab(1);
       fireEvent.blur(window);
@@ -262,6 +266,24 @@ describe('voice overlay real-time setup', () => {
           overlay.getByText('The destination is unavailable. Your text is in the voice panel.'),
         ).toBeVisible();
         expect(overlay.getByText('echo retained')).toBeVisible();
+
+        const zoomButton = screen.getByRole('button', { name: 'Toggle pane zoom' });
+        act(() => zoomButton.focus());
+        fireEvent.click(zoomButton);
+        expect(container.querySelector('[data-terminal-input="tab-2"]')).toHaveFocus();
+        switchTab(0);
+        expect(container.querySelector('[data-terminal-input="tab-1"]')).toHaveFocus();
+
+        const singlePane = screen.getByRole('button', { name: 'Single pane' });
+        act(() => singlePane.focus());
+        fireEvent.click(singlePane);
+        await waitFor(() =>
+          expect(container.querySelector('[data-terminal-input="tab-1"]')).toHaveFocus(),
+        );
+        switchTab(1);
+        expect(container.querySelector('[data-terminal-input="tab-2"]')).toHaveFocus();
+        act(() => onClosePane.mock.lastCall?.[0]());
+        expect(container.querySelector('[data-terminal-input="tab-1"]')).toHaveFocus();
       } else {
         expect(overlay.getByText('Recording cancelled')).toBeVisible();
         expect(microphoneButton).toBeDisabled();
@@ -270,6 +292,33 @@ describe('voice overlay real-time setup', () => {
       }
     },
   );
+
+  it('keeps the first stop target while a real-time transcript is pending', async () => {
+    const onTranscript = vi.fn();
+    const overlayProps = {
+      isOpen: true,
+      isRecording: true,
+      setIsRecording: vi.fn(),
+      onTranscript,
+      transcript: '',
+      onClose: vi.fn(),
+      isPinned: true,
+      setIsPinned: vi.fn(),
+      mode: 'raw' as const,
+      setMode: vi.fn(),
+    };
+    const { rerender } = render(<VoiceOverlay {...overlayProps} activeTabId="tab-1" />);
+    expect(await screen.findByText('ElevenLabs Scribe v2')).toBeVisible();
+    const toggle = shortcutRuntime.toggleRecording;
+    expect(toggle).toBeTypeOf('function');
+    act(() => toggle?.());
+    rerender(<VoiceOverlay {...overlayProps} activeTabId="tab-2" />);
+    act(() => toggle?.());
+    act(() => realtimeRuntime.options?.onFinalTranscript('pwd'));
+
+    expect(realtimeRuntime.stop).toHaveBeenCalledOnce();
+    expect(onTranscript).toHaveBeenCalledExactlyOnceWith('pwd', 'raw', 'tab-1');
+  });
 
   it('routes the next manual transcription to the active tab without reconnecting shortcuts', async () => {
     localStorage.setItem('audiobash-model', 'parakeet-local');

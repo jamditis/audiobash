@@ -95,7 +95,7 @@ const VoiceOverlay: React.FC<VoiceOverlayProps> = ({
 }) => {
   const recordingBlocked = ccVoiceActive && !handoffPaneLabel;
   const transcriptTargetRef = useRef({ activeTabId, onTranscript, handoffPaneLabel, autoSend });
-  const stopTargetRef = useRef<{ activeTabId?: string } | null>(null);
+  const stopTargetRef = useRef<typeof transcriptTargetRef.current | null>(null);
   useLayoutEffect(() => {
     transcriptTargetRef.current = { activeTabId, onTranscript, handoffPaneLabel, autoSend };
   }, [activeTabId, onTranscript, handoffPaneLabel, autoSend]);
@@ -133,7 +133,7 @@ const VoiceOverlay: React.FC<VoiceOverlayProps> = ({
   const [elevenLabsApiKey, setElevenLabsApiKey] = useState<string>('');
 
   const beginProcessing = useCallback(() => {
-    const target = transcriptTargetRef.current;
+    const target = stopTargetRef.current ?? transcriptTargetRef.current;
     setProcessingHandoffLabel(target.autoSend ? target.handoffPaneLabel : undefined);
     setStatus('processing');
     return target;
@@ -616,7 +616,7 @@ const VoiceOverlay: React.FC<VoiceOverlayProps> = ({
 
         cleanupAudioResources();
 
-        const { activeTabId: targetTabId } = stopTargetRef.current ?? beginProcessing();
+        const { activeTabId: targetTabId } = beginProcessing();
         try {
           // Fetch terminal context before transcription (for agent mode)
           if (mode === 'agent' && targetTabId) {
@@ -715,10 +715,13 @@ const VoiceOverlay: React.FC<VoiceOverlayProps> = ({
   ]);
 
   const stopRecording = useCallback(() => {
+    if (stopTargetRef.current) return;
+    stopTargetRef.current = transcriptTargetRef.current;
+
     // Stop ElevenLabs real-time if using streaming model
     if (isRealtimeModel) {
       log.info('Stopping ElevenLabs real-time recording');
-      stopTargetRef.current = beginProcessing();
+      beginProcessing();
       elevenLabsRealtime.stop();
       audioFeedback.playStop();
 
@@ -737,7 +740,7 @@ const VoiceOverlay: React.FC<VoiceOverlayProps> = ({
     } else {
       // Manual mode: stop MediaRecorder
       if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
-        stopTargetRef.current = beginProcessing();
+        beginProcessing();
         mediaRecorderRef.current.stop();
         audioFeedback.playStop();
       }

@@ -266,7 +266,10 @@ const App: React.FC = () => {
           // If all tabs are closed, create a new one
           tabCounterRef.current += 1;
           const newTabId = `tab-${tabCounterRef.current}`;
-          window.electron?.createTerminal(newTabId).then(() => showTerminalShell(newTabId));
+          window.electron?.createTerminal(newTabId).then(() => {
+            paneManagerRef.current?.focusByTerminalId(newTabId);
+            showTerminalShell(newTabId);
+          });
           setActiveTabId(newTabId);
           return [{ id: newTabId, title: getDefaultShellName(), isActive: true }];
         }
@@ -407,20 +410,18 @@ const App: React.FC = () => {
 
     const result = await window.electron?.createTerminal(newTabId);
     if (result?.success) {
-      setTabs((prev) => [
-        ...prev.map((t) => ({ ...t, isActive: false })),
-        { id: newTabId, title: getDefaultShellName(), isActive: true },
-      ]);
-      setActiveTabId(newTabId);
+      setTabs((prev) => [...prev, { id: newTabId, title: getDefaultShellName(), isActive: false }]);
+      handleFocusTab(newTabId);
       showTerminalShell(newTabId);
     }
-  }, [tabs.length, showTerminalShell]);
+  }, [tabs.length, handleFocusTab, showTerminalShell]);
 
   const handleCloseTab = useCallback(
     async (tabId: string) => {
       if (tabs.length <= 1) return; // Don't close last tab
 
       await window.electron?.closeTerminal(tabId);
+      paneManagerRef.current?.closePaneByTerminalId(tabId);
 
       setTabs((prev) => {
         const remaining = prev.filter((t) => t.id !== tabId);
