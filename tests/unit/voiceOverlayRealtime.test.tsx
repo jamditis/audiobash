@@ -6,6 +6,7 @@ import App from '../../src/App';
 import VoiceOverlay from '../../src/components/VoiceOverlay';
 import { ConsoleErrorProvider } from '../../src/contexts/ConsoleErrorContext';
 import { transcriptionService } from '../../src/services/transcriptionService';
+import { ThemeProvider } from '../../src/themes';
 
 interface Deferred<T> {
   promise: Promise<T>;
@@ -84,10 +85,6 @@ vi.mock('../../src/utils/audioFeedback', () => ({
   audioFeedback: feedbackRuntime,
 }));
 
-vi.mock('../../src/components/Terminal', () => ({
-  default: ({ tabId }: { tabId: string }) => <button>{tabId}</button>,
-}));
-
 vi.mock('../../src/components/Settings', () => ({ default: () => null }));
 
 describe('voice overlay real-time setup', () => {
@@ -142,8 +139,10 @@ describe('voice overlay real-time setup', () => {
         lastError: '',
       }));
       const onTerminalData = vi.fn((_handler: (tabId: string, data: string) => void) => vi.fn());
+      const onSwitchTab = vi.fn((_handler: (index: number) => void) => vi.fn());
       const methods: Record<string, unknown> = {
         onTerminalData,
+        onSwitchTab,
         sendToTerminal,
         getTerminalContext,
         createTerminal: async () => ({ success: true }),
@@ -163,14 +162,55 @@ describe('voice overlay real-time setup', () => {
 
       const { container } = render(
         <ConsoleErrorProvider>
-          <App />
+          <ThemeProvider>
+            <App />
+          </ThemeProvider>
         </ConsoleErrorProvider>,
       );
       fireEvent.click(screen.getByRole('button', { name: 'Split vertical' }));
-      const splitTerminal = await screen.findByRole('button', { name: 'tab-2' });
-      act(() => splitTerminal.focus());
+      const splitTerminal = await waitFor(() => {
+        const terminal = container.querySelector('[data-terminal-input="tab-2"]');
+        expect(terminal).toBeInTheDocument();
+        return terminal;
+      });
+      const originalTerminal = container.querySelector<HTMLDivElement>(
+        '[data-terminal-input="tab-1"]',
+      );
+      const switchTab = (index: number) => {
+        const handler = onSwitchTab.mock.lastCall?.[0];
+        expect(handler).toBeTypeOf('function');
+        act(() => handler?.(index));
+      };
+      act(() => originalTerminal?.focus());
+      expect(originalTerminal).toHaveFocus();
+      switchTab(1);
+      fireEvent.blur(window);
+      fireEvent.focus(window);
+      if (document.activeElement) fireEvent.focusIn(document.activeElement);
+      expect(splitTerminal).toHaveFocus();
+
+      if (hasFreePane) {
+        const originalTab = container.querySelector<HTMLButtonElement>(
+          '[data-terminal-tab="tab-1"]',
+        );
+        expect(originalTab).toBeInTheDocument();
+        act(() => originalTab?.focus());
+        fireEvent.click(originalTab as HTMLElement);
+        expect(originalTerminal).toHaveFocus();
+        switchTab(1);
+      }
+
       fireEvent.click(screen.getByText('Voice'));
-      fireEvent.click(screen.getByRole('button', { name: 'Agent' }));
+      const agentButton = screen.getByRole('button', { name: 'Agent' });
+      if (hasFreePane) {
+        act(() => agentButton.focus());
+        switchTab(0);
+        expect(agentButton).toHaveFocus();
+        act(() => agentButton.blur());
+        switchTab(1);
+        expect(splitTerminal).toHaveFocus();
+      }
+      fireEvent.click(agentButton);
       const overlay = within(container.querySelector('.voice-overlay') as HTMLElement);
       const microphoneButton = container.querySelector('button.w-14') as HTMLButtonElement;
       const reportVoiceMode = (tabId: string, active: boolean) => {

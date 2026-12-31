@@ -1,4 +1,4 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react';
 import { Terminal as XTerm } from '@xterm/xterm';
 import { FitAddon } from '@xterm/addon-fit';
 import { useTheme, themeToXtermTheme } from '../themes';
@@ -41,6 +41,38 @@ const Terminal: React.FC<TerminalProps> = ({
   const [scanlines, setScanlines] = useState(() => {
     return localStorage.getItem('audiobash-scanlines') === 'true';
   });
+  const shouldShow = isVisible ?? isActive;
+
+  const focusTerminal = () => {
+    const container = terminalRef.current;
+    if (!container) return;
+    const activeElement = document.activeElement;
+    if (activeElement !== container && container.contains(activeElement)) return;
+
+    // On macOS, focus the container first and give xterm the next frame.
+    container.focus();
+    requestAnimationFrame(() => {
+      if (document.activeElement === container) xtermRef.current?.focus();
+    });
+  };
+
+  const focusSelectedTerminal = useEffectEvent(() => {
+    const activeElement = document.activeElement;
+    // Let controls outside the terminal and tab bar keep their keyboard focus.
+    if (
+      isFocused &&
+      shouldShow &&
+      (activeElement === document.body ||
+        activeElement?.closest('[data-terminal-input]') ||
+        activeElement?.matches('[data-terminal-tab]'))
+    ) {
+      focusTerminal();
+    }
+  });
+
+  useEffect(() => {
+    focusSelectedTerminal();
+  }, [isFocused, shouldShow]);
 
   useLayoutEffect(() => {
     latestThemeRef.current = theme;
@@ -145,11 +177,7 @@ const Terminal: React.FC<TerminalProps> = ({
           try {
             fitAddon.fit();
             window.electron?.resizeTerminal(tabId, xterm.cols, xterm.rows);
-            // On macOS, focus the container first, then xterm after a paint cycle
-            container.focus();
-            requestAnimationFrame(() => {
-              xterm?.focus();
-            });
+            focusSelectedTerminal();
             log.info('Terminal initialized successfully', {
               tabId,
               cols: xterm.cols,
@@ -197,11 +225,6 @@ const Terminal: React.FC<TerminalProps> = ({
           if (xtermRef.current) {
             window.electron?.resizeTerminal(tabId, xtermRef.current.cols, xtermRef.current.rows);
           }
-          // On macOS, focus the container first, then xterm after a paint cycle
-          terminalRef.current?.focus();
-          requestAnimationFrame(() => {
-            xtermRef.current?.focus();
-          });
         } catch {
           // Ignore fit errors
         }
@@ -275,17 +298,9 @@ const Terminal: React.FC<TerminalProps> = ({
 
   // Focus terminal when clicked (also notify parent in split view)
   const handleClick = () => {
-    // On macOS, we need to ensure the DOM container has focus before xterm can receive keyboard input
-    // First focus the container element, then focus xterm after a paint cycle
-    terminalRef.current?.focus();
-    requestAnimationFrame(() => {
-      xtermRef.current?.focus();
-    });
+    focusTerminal();
     onFocus?.();
   };
-
-  // Determine visibility: use isVisible if provided (split view), otherwise use isActive (single view)
-  const shouldShow = isVisible !== undefined ? isVisible : isActive;
 
   return (
     <div
@@ -295,7 +310,7 @@ const Terminal: React.FC<TerminalProps> = ({
       style={{ display: shouldShow ? 'block' : 'none' }}
       onClick={handleClick}
     >
-      <div ref={terminalRef} className="h-full w-full" tabIndex={0} />
+      <div ref={terminalRef} className="h-full w-full" tabIndex={0} data-terminal-input={tabId} />
       {/* Subtle CRT scanline effect overlay (toggleable) */}
       {scanlines && (
         <div
