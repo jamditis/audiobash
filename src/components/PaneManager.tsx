@@ -36,7 +36,6 @@ export interface PaneManagerHandle {
   cyclePreset: () => void;
   focusNext: () => void;
   focusPrev: () => void;
-  focusByIndex: (index: number) => void;
   focusByTerminalId: (terminalId: string) => void;
   resizeByDirection: (direction: string) => void;
 }
@@ -201,16 +200,6 @@ const PaneManager = forwardRef<PaneManagerHandle, PaneManagerProps>(
       setFocusedPaneId(leaves[prev].id);
     }, [paneRoot, focusedPaneId]);
 
-    const focusByIndex = useCallback(
-      (index: number) => {
-        const leaves = flattenLeaves(paneRoot);
-        if (index >= 0 && index < leaves.length) {
-          setFocusedPaneId(leaves[index].id);
-        }
-      },
-      [paneRoot],
-    );
-
     const cyclePreset = useCallback(async () => {
       const next = (presetIndex + 1) % PRESET_CYCLE.length;
       setPresetIndex(next);
@@ -299,7 +288,6 @@ const PaneManager = forwardRef<PaneManagerHandle, PaneManagerProps>(
         cyclePreset,
         focusNext,
         focusPrev,
-        focusByIndex,
         focusByTerminalId: (terminalId) => {
           const leaf = flattenLeaves(paneRoot).find((pane) => pane.terminalId === terminalId);
           if (leaf) setFocusedPaneId(leaf.id);
@@ -315,7 +303,6 @@ const PaneManager = forwardRef<PaneManagerHandle, PaneManagerProps>(
         cyclePreset,
         focusNext,
         focusPrev,
-        focusByIndex,
         paneRoot,
         resizeByDirection,
       ],

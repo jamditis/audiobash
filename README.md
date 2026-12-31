@@ -23,7 +23,7 @@ AudioBash is a terminal that you control with your voice. Say a command, and Aud
 - Transcribe with Gemini 2.0 or 2.5 Flash, or with ElevenLabs Scribe in real-time or batch mode. Local Whisper works offline after you install FFmpeg and download the model. Parakeet works if you run your own NVIDIA GPU server.
 - Add custom instructions for each mode.
 - Map a spoken word to the spelling that you want, such as "next js" to "Next.js".
-- When Claude Code's `/voice` mode is on in a pane, AudioBash shows a [CC /voice] badge, turns off its mic button there, and cancels any recording in progress.
+- When Claude Code's `/voice` mode is on in the active pane, AudioBash shows a [CC /voice] badge. The mic can still record if another pane is free. When Auto-Send is on, the voice panel names the destination tab.
 
 ### Terminal
 

@@ -12,7 +12,6 @@ import PaneDivider from './components/PaneDivider';
 import PaneManager, { PaneManagerHandle } from './components/PaneManager';
 import { TerminalTab, PreviewPosition, ScreenshotResult } from './types';
 import { transcriptionService, ModelId, readStoredModelId } from './services/transcriptionService';
-import { appLog } from './utils/logger';
 import { preWarmAudioContext } from './utils/notificationSound';
 import { VoiceModeDetector } from './utils/voiceModeDetector';
 
@@ -345,7 +344,7 @@ const App: React.FC = () => {
   const voiceTargetTabId = ccVoiceActive ? handoffPane?.id : activeTabId;
 
   const handleTranscript = useCallback(
-    (text: string, mode: 'agent' | 'raw', contextTabId?: string) => {
+    (text: string, mode: 'agent' | 'raw', targetTabId?: string) => {
       setTranscript(text);
       setStatus('idle');
 
@@ -355,20 +354,21 @@ const App: React.FC = () => {
       setLastTranscript({ text, mode });
 
       if (!autoSend) return;
-      if (!voiceTargetTabId) {
-        appLog.warn('All terminals have CC /voice active, cannot send AudioBash voice input');
-        return;
+      if (
+        !targetTabId ||
+        !tabs.some((tab) => tab.id === targetTabId) ||
+        ccVoiceActiveTerminals.has(targetTabId)
+      ) {
+        return 'The destination is unavailable. Your text is in the voice panel.';
       }
-      // Keep the result in the overlay if its command was prepared for a different terminal.
-      if (contextTabId && contextTabId !== voiceTargetTabId) return;
 
       if (previewBeforeExecute) {
-        window.electron?.insertToTerminal(voiceTargetTabId, text);
+        window.electron?.insertToTerminal(targetTabId, text);
       } else {
-        window.electron?.sendToTerminal(voiceTargetTabId, text);
+        window.electron?.sendToTerminal(targetTabId, text);
       }
     },
-    [autoSend, previewBeforeExecute, voiceTargetTabId],
+    [autoSend, previewBeforeExecute, tabs, ccVoiceActiveTerminals],
   );
 
   const handleCloseOverlay = useCallback(() => {
@@ -390,6 +390,14 @@ const App: React.FC = () => {
     setActiveTabId(tabId);
     setTabs((prev) => prev.map((t) => ({ ...t, isActive: t.id === tabId })));
   }, []);
+
+  const handleFocusTab = useCallback(
+    (tabId: string) => {
+      handleSelectTab(tabId);
+      paneManagerRef.current?.focusByTerminalId(tabId);
+    },
+    [handleSelectTab],
+  );
 
   const handleNewTab = useCallback(async () => {
     if (tabs.length >= MAX_TABS) return;
@@ -510,13 +518,12 @@ const App: React.FC = () => {
   useEffect(() => {
     const handleSwitchTab = (index: number) => {
       if (index < tabs.length) {
-        handleSelectTab(tabs[index].id);
-        paneManagerRef.current?.focusByIndex(index);
+        handleFocusTab(tabs[index].id);
       }
     };
     const cleanup = window.electron?.onSwitchTab(handleSwitchTab);
     return () => cleanup?.();
-  }, [tabs, handleSelectTab]);
+  }, [tabs, handleFocusTab]);
 
   // Listen for Alt+P to toggle preview pane
   useEffect(() => {
@@ -581,10 +588,7 @@ const App: React.FC = () => {
       <TabBar
         tabs={tabs}
         activeTabId={activeTabId}
-        onSelectTab={(tabId) => {
-          handleSelectTab(tabId);
-          paneManagerRef.current?.focusByTerminalId(tabId);
-        }}
+        onSelectTab={handleFocusTab}
         onNewTab={handleNewTab}
         onCloseTab={handleCloseTab}
         onRenameTab={handleRenameTab}
@@ -738,11 +742,11 @@ const App: React.FC = () => {
           onClose={handleCloseOverlay}
           isPinned={isPinned}
           setIsPinned={setIsPinned}
-          activeTabId={(autoSend && voiceTargetTabId) || activeTabId}
+          activeTabId={autoSend ? voiceTargetTabId : activeTabId}
           mode={voiceMode}
           setMode={setVoiceMode}
           ccVoiceActive={ccVoiceActive}
-          handoffPaneLabel={handoffPane && `Pane ${handoffIndex + 1} (${handoffPane.title})`}
+          handoffPaneLabel={handoffPane && `Tab ${handoffIndex + 1} (${handoffPane.title})`}
           autoSend={autoSend}
         />
       </div>

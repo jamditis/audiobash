@@ -167,35 +167,61 @@ describe('voice overlay real-time setup', () => {
         </ConsoleErrorProvider>,
       );
       fireEvent.click(screen.getByRole('button', { name: 'Split vertical' }));
-      fireEvent.mouseDown(await screen.findByRole('button', { name: 'tab-2' }));
+      const splitTerminal = await screen.findByRole('button', { name: 'tab-2' });
+      act(() => splitTerminal.focus());
       fireEvent.click(screen.getByText('Voice'));
       fireEvent.click(screen.getByRole('button', { name: 'Agent' }));
       const overlay = within(container.querySelector('.voice-overlay') as HTMLElement);
       const microphoneButton = container.querySelector('button.w-14') as HTMLButtonElement;
-      const activateVoice = (tabId: string) => {
+      const reportVoiceMode = (tabId: string, active: boolean) => {
         act(() => {
-          for (const [handler] of onTerminalData.mock.calls) handler(tabId, 'voice mode activated');
+          const message = active ? 'entering voice mode' : 'exiting voice mode';
+          for (const [handler] of onTerminalData.mock.calls) handler(tabId, message);
         });
       };
 
-      if (!hasFreePane) activateVoice('tab-1');
+      if (!hasFreePane) reportVoiceMode('tab-1', true);
       fireEvent.click(microphoneButton);
       expect(await overlay.findByText('Listening...')).toBeVisible();
-      activateVoice('tab-2');
+      reportVoiceMode('tab-2', true);
 
       if (hasFreePane) {
+        const agentResult = createDeferred<{ text: string; cost: string }>();
+        transcribe.mockReturnValueOnce(agentResult.promise);
         expect(overlay.getByText('Listening...')).toBeVisible();
-        expect(overlay.getByText('Sends to Pane 1 (Shell tab-1)')).toBeVisible();
+        expect(overlay.getByText('Sends to Tab 1 (Shell tab-1)')).toBeVisible();
         expect(microphoneButton).toBeEnabled();
         fireEvent.click(microphoneButton);
-        await waitFor(() => expect(sendToTerminal).toHaveBeenCalledExactlyOnceWith('tab-1', 'pwd'));
         expect(getTerminalContext).toHaveBeenCalledExactlyOnceWith('tab-1');
+        reportVoiceMode('tab-2', false);
+        expect(overlay.getByText('Sends to Tab 1 (Shell tab-1)')).toBeVisible();
+        await act(async () => agentResult.resolve({ text: 'pwd', cost: '$0.00' }));
+        expect(sendToTerminal).toHaveBeenCalledExactlyOnceWith('tab-1', 'pwd');
 
+        const rawResult = createDeferred<{ text: string; cost: string }>();
+        transcribe.mockReturnValueOnce(rawResult.promise);
+        reportVoiceMode('tab-2', true);
+        fireEvent.click(screen.getByRole('button', { name: 'Raw' }));
         fireEvent.click(microphoneButton);
         expect(await overlay.findByText('Listening...')).toBeVisible();
         fireEvent.click(microphoneButton);
-        await waitFor(() => expect(sendToTerminal).toHaveBeenCalledTimes(2));
+        reportVoiceMode('tab-2', false);
+        await act(async () => rawResult.resolve({ text: 'pwd', cost: '$0.00' }));
+        expect(sendToTerminal).toHaveBeenCalledTimes(2);
         expect(sendToTerminal).toHaveBeenLastCalledWith('tab-1', 'pwd');
+
+        const undeliveredResult = createDeferred<{ text: string; cost: string }>();
+        transcribe.mockReturnValueOnce(undeliveredResult.promise);
+        fireEvent.click(microphoneButton);
+        expect(await overlay.findByText('Listening...')).toBeVisible();
+        fireEvent.click(microphoneButton);
+        reportVoiceMode('tab-2', true);
+        await act(async () => undeliveredResult.resolve({ text: 'echo retained', cost: '$0.00' }));
+        expect(sendToTerminal).toHaveBeenCalledTimes(2);
+        expect(
+          overlay.getByText('The destination is unavailable. Your text is in the voice panel.'),
+        ).toBeVisible();
+        expect(overlay.getByText('echo retained')).toBeVisible();
       } else {
         expect(overlay.getByText('Recording cancelled')).toBeVisible();
         expect(microphoneButton).toBeDisabled();
