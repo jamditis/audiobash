@@ -266,7 +266,10 @@ const App: React.FC = () => {
           // If all tabs are closed, create a new one
           tabCounterRef.current += 1;
           const newTabId = `tab-${tabCounterRef.current}`;
-          window.electron?.createTerminal(newTabId).then(() => showTerminalShell(newTabId));
+          window.electron?.createTerminal(newTabId).then(() => {
+            paneManagerRef.current?.focusByTerminalId(newTabId);
+            showTerminalShell(newTabId);
+          });
           setActiveTabId(newTabId);
           return [{ id: newTabId, title: getDefaultShellName(), isActive: true }];
         }
@@ -412,6 +415,7 @@ const App: React.FC = () => {
         { id: newTabId, title: getDefaultShellName(), isActive: true },
       ]);
       setActiveTabId(newTabId);
+      paneManagerRef.current?.focusByTerminalId(newTabId);
       showTerminalShell(newTabId);
     }
   }, [tabs.length, showTerminalShell]);
@@ -442,7 +446,7 @@ const App: React.FC = () => {
   }, []);
 
   // PaneManager terminal lifecycle callbacks
-  const handleCreateTerminal = useCallback(async (): Promise<string> => {
+  const handleCreateTerminal = useCallback(async (): Promise<string | undefined> => {
     tabCounterRef.current += 1;
     const newTabId = `tab-${tabCounterRef.current}`;
 
@@ -450,8 +454,8 @@ const App: React.FC = () => {
     if (result?.success) {
       setTabs((prev) => [...prev, { id: newTabId, title: getDefaultShellName(), isActive: false }]);
       showTerminalShell(newTabId);
+      return newTabId;
     }
-    return newTabId;
   }, [showTerminalShell]);
 
   const handleCloseTerminal = useCallback(
@@ -632,6 +636,7 @@ const App: React.FC = () => {
             <PaneManager
               ref={paneManagerRef}
               initialTerminalId={tabs[0]?.id || 'tab-1'}
+              terminalIds={tabs.map((tab) => tab.id)}
               isRecording={isRecording}
               cliNotificationsEnabled={cliNotificationsEnabled}
               fontSize={fontSize}
