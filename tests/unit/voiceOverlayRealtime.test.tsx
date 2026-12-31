@@ -280,10 +280,19 @@ describe('voice overlay real-time setup', () => {
         await waitFor(() =>
           expect(container.querySelector('[data-terminal-input="tab-1"]')).toHaveFocus(),
         );
+        const visibleTerminal = container.querySelector('[data-terminal-input="tab-1"]');
+        reportVoiceMode('tab-2', false);
         switchTab(1);
-        expect(container.querySelector('[data-terminal-input="tab-2"]')).toHaveFocus();
+        expect(visibleTerminal).toHaveFocus();
+        expect(container.querySelector('[data-terminal-input="tab-2"]')).toBeNull();
+        expect(overlay.getByText('Sends to Tab 2 (Shell tab-2)')).toBeVisible();
+        fireEvent.click(microphoneButton);
+        expect(await overlay.findByText('Listening...')).toBeVisible();
+        fireEvent.click(microphoneButton);
+        await waitFor(() => expect(sendToTerminal).toHaveBeenLastCalledWith('tab-2', 'pwd'));
+        switchTab(0);
         act(() => onClosePane.mock.lastCall?.[0]());
-        expect(container.querySelector('[data-terminal-input="tab-1"]')).toHaveFocus();
+        expect(container.querySelector('[data-terminal-input="tab-2"]')).toHaveFocus();
       } else {
         expect(overlay.getByText('Recording cancelled')).toBeVisible();
         expect(microphoneButton).toBeDisabled();

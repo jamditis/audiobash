@@ -266,10 +266,7 @@ const App: React.FC = () => {
           // If all tabs are closed, create a new one
           tabCounterRef.current += 1;
           const newTabId = `tab-${tabCounterRef.current}`;
-          window.electron?.createTerminal(newTabId).then(() => {
-            paneManagerRef.current?.focusByTerminalId(newTabId);
-            showTerminalShell(newTabId);
-          });
+          window.electron?.createTerminal(newTabId).then(() => showTerminalShell(newTabId));
           setActiveTabId(newTabId);
           return [{ id: newTabId, title: getDefaultShellName(), isActive: true }];
         }
@@ -340,11 +337,11 @@ const App: React.FC = () => {
   }, []);
 
   const ccVoiceActive = ccVoiceActiveTerminals.has(activeTabId);
-  const handoffIndex = ccVoiceActive
+  const voiceTabIndex = ccVoiceActive
     ? tabs.findIndex((tab) => !ccVoiceActiveTerminals.has(tab.id))
-    : -1;
-  const handoffPane = tabs[handoffIndex];
-  const voiceTargetTabId = ccVoiceActive ? handoffPane?.id : activeTabId;
+    : tabs.findIndex((tab) => tab.id === activeTabId);
+  const voiceTab = tabs[voiceTabIndex];
+  const voiceTargetTabId = voiceTab?.id;
 
   const handleTranscript = useCallback(
     (text: string, mode: 'agent' | 'raw', targetTabId?: string) => {
@@ -410,11 +407,14 @@ const App: React.FC = () => {
 
     const result = await window.electron?.createTerminal(newTabId);
     if (result?.success) {
-      setTabs((prev) => [...prev, { id: newTabId, title: getDefaultShellName(), isActive: false }]);
-      handleFocusTab(newTabId);
+      setTabs((prev) => [
+        ...prev.map((t) => ({ ...t, isActive: false })),
+        { id: newTabId, title: getDefaultShellName(), isActive: true },
+      ]);
+      setActiveTabId(newTabId);
       showTerminalShell(newTabId);
     }
-  }, [tabs.length, handleFocusTab, showTerminalShell]);
+  }, [tabs.length, showTerminalShell]);
 
   const handleCloseTab = useCallback(
     async (tabId: string) => {
@@ -747,7 +747,7 @@ const App: React.FC = () => {
           mode={voiceMode}
           setMode={setVoiceMode}
           ccVoiceActive={ccVoiceActive}
-          handoffPaneLabel={handoffPane && `Tab ${handoffIndex + 1} (${handoffPane.title})`}
+          targetLabel={voiceTab && `Tab ${voiceTabIndex + 1} (${voiceTab.title})`}
           autoSend={autoSend}
         />
       </div>

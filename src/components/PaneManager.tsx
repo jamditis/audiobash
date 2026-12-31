@@ -303,25 +303,8 @@ const PaneManager = forwardRef<PaneManagerHandle, PaneManagerProps>(
         focusNext: () => focusRelative(1),
         focusPrev: () => focusRelative(-1),
         focusByTerminalId: (terminalId) => {
-          const leaves = flattenLeaves(paneRoot);
-          const leaf = leaves.find((pane) => pane.terminalId === terminalId);
-          if (leaf) {
-            selectPane(leaf);
-          } else {
-            const selected = leaves.find((pane) => pane.id === focusedPaneId) ?? leaves[0];
-            function showTerminal(node: PaneNode): PaneNode {
-              if (node.type === 'leaf') {
-                return node.id === selected.id ? { ...node, terminalId } : node;
-              }
-              return {
-                ...node,
-                children: [showTerminal(node.children[0]), showTerminal(node.children[1])],
-              };
-            }
-            if (!terminalPoolRef.current.includes(terminalId))
-              terminalPoolRef.current.push(terminalId);
-            setPaneRoot((current) => showTerminal(current));
-          }
+          const leaf = flattenLeaves(paneRoot).find((pane) => pane.terminalId === terminalId);
+          if (leaf) selectPane(leaf);
         },
         resizeByDirection,
       }),
@@ -329,7 +312,6 @@ const PaneManager = forwardRef<PaneManagerHandle, PaneManagerProps>(
         handleSplit,
         closeCurrentPane,
         closePaneByTerminalId,
-        focusedPaneId,
         toggleZoom,
         cyclePreset,
         focusRelative,

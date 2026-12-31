@@ -173,7 +173,6 @@ const TabBar: React.FC<TabBarProps> = ({
       {/* New Tab Button */}
       <button
         onClick={onNewTab}
-        data-terminal-tab
         disabled={!canAddTab}
         className={`
           p-1.5 rounded transition-colors mx-1

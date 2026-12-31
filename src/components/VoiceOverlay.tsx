@@ -26,7 +26,7 @@ interface VoiceOverlayProps {
   mode: 'agent' | 'raw';
   setMode: (mode: 'agent' | 'raw') => void;
   ccVoiceActive?: boolean;
-  handoffPaneLabel?: string;
+  targetLabel?: string;
   autoSend?: boolean;
 }
 
@@ -90,15 +90,15 @@ const VoiceOverlay: React.FC<VoiceOverlayProps> = ({
   mode,
   setMode,
   ccVoiceActive = false,
-  handoffPaneLabel,
+  targetLabel,
   autoSend = true,
 }) => {
-  const recordingBlocked = ccVoiceActive && !handoffPaneLabel;
-  const transcriptTargetRef = useRef({ activeTabId, onTranscript, handoffPaneLabel, autoSend });
+  const recordingBlocked = ccVoiceActive && !targetLabel;
+  const transcriptTargetRef = useRef({ activeTabId, onTranscript, targetLabel, autoSend });
   const stopTargetRef = useRef<typeof transcriptTargetRef.current | null>(null);
   useLayoutEffect(() => {
-    transcriptTargetRef.current = { activeTabId, onTranscript, handoffPaneLabel, autoSend };
-  }, [activeTabId, onTranscript, handoffPaneLabel, autoSend]);
+    transcriptTargetRef.current = { activeTabId, onTranscript, targetLabel, autoSend };
+  }, [activeTabId, onTranscript, targetLabel, autoSend]);
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const animationRef = useRef<number | undefined>(undefined);
@@ -129,12 +129,12 @@ const VoiceOverlay: React.FC<VoiceOverlayProps> = ({
   const [model, setModel] = useState<ModelId>('gemini-2.0-flash');
   const [error, setError] = useState<string | null>(null);
   const [deliveryError, setDeliveryError] = useState<string | null>(null);
-  const [processingHandoffLabel, setProcessingHandoffLabel] = useState<string>();
+  const [processingTargetLabel, setProcessingTargetLabel] = useState<string>();
   const [elevenLabsApiKey, setElevenLabsApiKey] = useState<string>('');
 
   const beginProcessing = useCallback(() => {
     const target = stopTargetRef.current ?? transcriptTargetRef.current;
-    setProcessingHandoffLabel(target.autoSend ? target.handoffPaneLabel : undefined);
+    setProcessingTargetLabel(target.autoSend ? target.targetLabel : undefined);
     setStatus('processing');
     return target;
   }, []);
@@ -851,8 +851,8 @@ const VoiceOverlay: React.FC<VoiceOverlayProps> = ({
 
   if (!isOpen) return null;
 
-  const displayedHandoffLabel =
-    status === 'processing' ? processingHandoffLabel : autoSend ? handoffPaneLabel : undefined;
+  const displayedTargetLabel =
+    status === 'processing' ? processingTargetLabel : autoSend ? targetLabel : undefined;
   const displayedError = deliveryError || error || vadInstance.vadError;
 
   return (
@@ -1009,9 +1009,9 @@ const VoiceOverlay: React.FC<VoiceOverlayProps> = ({
                   : 'Speak now · Alt+A cancel'
                 : 'Alt+S to start'}
             </div>
-            {(ccVoiceActive || displayedHandoffLabel) && (
+            {(ccVoiceActive || displayedTargetLabel) && (
               <div className="text-crt-amber text-[9px] mt-0.5">
-                {displayedHandoffLabel ? `Sends to ${displayedHandoffLabel}` : 'CC /voice active'}
+                {displayedTargetLabel ? `Sends to ${displayedTargetLabel}` : 'CC /voice active'}
               </div>
             )}
           </div>
