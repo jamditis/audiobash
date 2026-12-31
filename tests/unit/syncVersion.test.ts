@@ -193,6 +193,41 @@ describe('release version synchronization', () => {
     );
   });
 
+  it('updates script URLs on every page when either public version changes and detects a stale page', () => {
+    const root = createFixture({ publicVersion: '3.3.1', macPublicVersion: '3.3.0' });
+    const pages = {
+      'docs/index.html': 'js/version.js',
+      'docs/blog/post.html': '../js/version.js',
+    };
+    for (const [page, script] of Object.entries(pages)) {
+      writeFixtureFile(root, page, `<script src="${script}"></script>\n`);
+    }
+
+    const updateAndCheckUrls = (query: string) => {
+      syncVersion(root);
+      for (const [page, script] of Object.entries(pages)) {
+        expect(readFileSync(join(root, page), 'utf8')).toBe(
+          `<script src="${script}?v=${query}"></script>\n`,
+        );
+      }
+      expect(checkVersion(root).errors).toEqual([]);
+    };
+    updateAndCheckUrls('3.3.1-mac3.3.0');
+
+    const metadata = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
+    metadata.releasePolicy.publicVersion = '3.4.0';
+    writeFixtureFile(root, 'package.json', JSON.stringify(metadata));
+    updateAndCheckUrls('3.4.0-mac3.3.0');
+
+    const stalePage = readFileSync(join(root, 'docs/blog/post.html'), 'utf8');
+    metadata.releasePolicy.macPublicVersion = '3.4.0';
+    writeFixtureFile(root, 'package.json', JSON.stringify(metadata));
+    updateAndCheckUrls('3.4.0-mac3.4.0');
+
+    writeFixtureFile(root, 'docs/blog/post.html', stalePage);
+    expect(checkVersion(root).errors).toEqual(['docs/blog/post.html is not synchronized']);
+  });
+
   it('does not activate package-version downloads before public release approval', () => {
     const root = createFixture({ packageVersion: '3.4.0', publicVersion: '3.3.1' });
 

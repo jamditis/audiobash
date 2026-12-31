@@ -56,20 +56,13 @@ function replaceExactlyOnce(contents, pattern, replacement, label) {
   return contents.replace(pattern, replacement);
 }
 
-function updateVersionJavaScript(contents, metadata) {
-  const version = requireVersion(metadata);
-  const publicVersion = requirePublicVersion(metadata, version);
+function updateVersionJavaScript(contents, metadata, { version, publicVersion, macVersion }) {
   let updated = replaceExactlyOnce(
     contents,
     /const AUDIOBASH_VERSION\s*=\s*'[^']+';/g,
     `const AUDIOBASH_VERSION = '${publicVersion}';`,
     'AUDIOBASH_VERSION declaration',
   );
-  // A release can ship without Mac files. The Mac links then stay on the last version that has them.
-  const macVersion = metadata.releasePolicy.macPublicVersion ?? publicVersion;
-  if (!VERSION_PATTERN.test(macVersion) || compareVersions(macVersion, publicVersion) > 0) {
-    throw new Error('releasePolicy.macPublicVersion must be a version up to publicVersion');
-  }
   updated = replaceExactlyOnce(
     updated,
     /const AUDIOBASH_MAC_VERSION\s*=\s*'[^']+';/g,
@@ -141,6 +134,11 @@ function createVersionPlan(rootDirectory = path.join(__dirname, '..')) {
   const metadata = readJson(path.join(rootDirectory, 'package.json'));
   const version = requireVersion(metadata);
   const publicVersion = requirePublicVersion(metadata, version);
+  // A release can ship without Mac files. The Mac links then stay on the last version that has them.
+  const macVersion = metadata.releasePolicy.macPublicVersion ?? publicVersion;
+  if (!VERSION_PATTERN.test(macVersion) || compareVersions(macVersion, publicVersion) > 0) {
+    throw new Error('releasePolicy.macPublicVersion must be a version up to publicVersion');
+  }
   const lock = readJson(path.join(rootDirectory, 'package-lock.json'));
   const errors = [];
   if (lock.version !== version) {
@@ -171,11 +169,20 @@ function createVersionPlan(rootDirectory = path.join(__dirname, '..')) {
     path.join(rootDirectory, versionJavaScriptPath),
     'utf8',
   );
-  updates.set(versionJavaScriptPath, updateVersionJavaScript(versionJavaScript, metadata));
+  updates.set(
+    versionJavaScriptPath,
+    updateVersionJavaScript(versionJavaScript, metadata, { version, publicVersion, macVersion }),
+  );
 
+  const versionScriptSrc =
+    /(<script\b[^>]*?\ssrc\s*=\s*["'](?:\.\.?\/)*js\/version\.js)(?:\?[^"']*)?(?=["'])/gi;
   for (const relativePath of listHtmlFiles(path.join(rootDirectory, 'docs'), rootDirectory)) {
     const contents = fs.readFileSync(path.join(rootDirectory, relativePath), 'utf8');
-    updates.set(relativePath, updateHtmlFallbacks(contents, relativePath, publicVersion));
+    const updated = updateHtmlFallbacks(contents, relativePath, publicVersion).replace(
+      versionScriptSrc,
+      `$1?v=${publicVersion}-mac${macVersion}`,
+    );
+    updates.set(relativePath, updated);
   }
 
   return { errors, metadata, publicVersion, updates, version };
